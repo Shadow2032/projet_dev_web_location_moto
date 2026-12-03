@@ -6,4 +6,9 @@ import { Router } from "express";
 //     router.use("/motorcycles", motorcycleRouter);
 const router = new Router();
 
+// Route de santé : permet de vérifier que l'API répond (utilisée par le front)
+router.get("/health", (req, res) => {
+    res.json({ status: "ok" });
+});
+
 export default router;

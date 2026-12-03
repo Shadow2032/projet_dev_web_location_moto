@@ -1,0 +1,11 @@
+### Santé de l'API : doit répondre 200 { "status": "ok" }
+GET http://localhost:3000/api/health
+
+### Route inconnue : doit répondre 404 en JSON
+GET http://localhost:3000/api/nimportequoi
+
+### JSON mal formé : doit répondre 400 en JSON
+POST http://localhost:3000/api/health
+Content-Type: application/json
+
+{ mauvais json
