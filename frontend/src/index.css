@@ -1,0 +1,5 @@
+/* Styles globaux provisoires : remplacés par Tailwind CSS à l'étape suivante */
+body {
+  margin: 0;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
