@@ -5,6 +5,9 @@
 // - une réponse en erreur (4xx, 5xx) déclenche une ApiError avec le code HTTP.
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api'
 
+// Émis quand l'API refuse un token envoyé (expiré, invalide) : AuthProvider l'écoute et déconnecte l'utilisateur
+export const UNAUTHORIZED_EVENT = 'auth:unauthorized'
+
 export class ApiError extends Error {
   constructor(status, data) {
     super(data?.error ?? `Erreur HTTP ${status}`)
@@ -34,6 +37,7 @@ export async function apiFetch(path, { body, headers, ...options } = {}) {
   const data = response.status === 204 ? null : await response.json().catch(() => null)
 
   if (!response.ok) {
+    if (response.status === 401 && token) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
     throw new ApiError(response.status, data)
   }
   return data
