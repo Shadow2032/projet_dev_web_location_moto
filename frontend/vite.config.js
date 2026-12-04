@@ -13,4 +13,11 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  server: {
+    watch: {
+      // Dans Docker sous Windows, les modifications de fichiers ne sont pas signalées au conteneur :
+      // Vite vérifie alors les fichiers à intervalle régulier (variable définie dans compose.yml).
+      usePolling: process.env.WATCH_POLLING === 'true',
+    },
+  },
 })
