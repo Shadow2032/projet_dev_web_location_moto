@@ -147,3 +147,86 @@ Authorization: Bearer {{tokenAdmin}}
 ### Profil avec un id mal formé (ADMIN) : doit répondre 404
 GET http://localhost:3000/api/users/123
 Authorization: Bearer {{tokenAdmin}}
+
+# ============================== Marques ==============================
+# Lancer d'abord « Connexion d'un USER » et « Connexion d'un ADMIN » (tokens {{tokenUser}} et {{tokenAdmin}})
+
+### Liste des marques (public) : doit répondre 200, triées par ordre alphabétique (BMW Motorrad en premier)
+# @name brands
+GET http://localhost:3000/api/brands
+
+###
+@ducatiId = {{brands.response.body.$[?(@.name=='Ducati')].id}}
+
+### Création d'une marque (ADMIN) : doit répondre 201 ; l'id est gardé dans {{brandId}}
+# @name createBrand
+POST http://localhost:3000/api/brands
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "name": "Aprilia {{$randomInt 1000 99999}}",
+    "country": "Italie",
+    "logoUrl": "https://example.com/aprilia.png"
+}
+
+###
+@brandId = {{createBrand.response.body.id}}
+
+### Détail d'une marque (public) : doit répondre 200
+GET http://localhost:3000/api/brands/{{brandId}}
+
+### Modification d'une marque (ADMIN) : doit répondre 200 avec le nouveau pays
+PUT http://localhost:3000/api/brands/{{brandId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "name": "{{createBrand.response.body.name}}",
+    "country": "Italia"
+}
+
+### Création avec un nom déjà pris (ADMIN) : doit répondre 409
+POST http://localhost:3000/api/brands
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "name": "Ducati",
+    "country": "Italie"
+}
+
+### Création avec des données invalides (ADMIN) : doit répondre 422 avec le détail par champ
+POST http://localhost:3000/api/brands
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "name": "",
+    "logoUrl": "pas-une-url"
+}
+
+### Sécurité — un USER crée une marque : doit répondre 403
+POST http://localhost:3000/api/brands
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "name": "Marque pirate",
+    "country": "Nulle part"
+}
+
+### Sécurité — supprimer une marque sans token : doit répondre 401
+DELETE http://localhost:3000/api/brands/{{brandId}}
+
+### Suppression d'une marque qui a des motos (Ducati, ADMIN) : doit répondre 409
+# Lancer d'abord « Liste des marques » (id de Ducati dans {{ducatiId}})
+DELETE http://localhost:3000/api/brands/{{ducatiId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### Suppression de la marque créée plus haut (ADMIN) : doit répondre 204
+DELETE http://localhost:3000/api/brands/{{brandId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### Marque supprimée : doit répondre 404
+GET http://localhost:3000/api/brands/{{brandId}}
