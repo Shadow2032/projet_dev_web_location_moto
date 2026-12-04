@@ -1,0 +1,53 @@
+services:
+  backend:
+    image: node:alpine
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      # node_modules propre au conteneur (Linux) : ceux installés sous Windows ne sont pas compatibles
+      - /app/node_modules
+    # npm install au démarrage, puis lancement du serveur en mode développement
+    command: ["sh", "-c", "npm install && npm run dev"]
+    env_file: .env
+    ports:
+      - 3000:3000
+    depends_on:
+      database:
+        condition: service_healthy # attend que PostgreSQL accepte les connexions
+    # Sous Windows, node --watch ne voit pas les modifications faites hors du conteneur.
+    # "docker compose watch" surveille ./backend depuis le PC et redémarre le backend à chaque changement.
+    develop:
+      watch:
+        - action: restart
+          path: ./backend
+          ignore:
+            - node_modules/
+            - package-lock.json # réécrit par npm install au démarrage : éviterait un redémarrage en double
+
+  frontend:
+    image: node:alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: ["sh", "-c", "npm install && npm run dev"]
+    environment:
+      WATCH_POLLING: "true" # rechargement automatique de Vite dans Docker (voir vite.config.js)
+    ports:
+      - 5173:5173
+
+  database:
+    image: postgres:17-alpine
+    env_file: .env # utilise POSTGRES_USER, POSTGRES_PASSWORD et POSTGRES_DB
+    volumes:
+      - db-data:/var/lib/postgresql/data # les données survivent à l'arrêt des conteneurs
+    ports:
+      - 5432:5432 # exposé pour consulter la base depuis le PC (vérifications, outils)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data: {}
