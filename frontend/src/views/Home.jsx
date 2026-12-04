@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import ApiStatus from '@/components/ApiStatus'
 
 export default function Home() {
   return (
@@ -13,6 +14,7 @@ export default function Home() {
       <Button size="lg" asChild>
         <Link to="/catalog">Voir le catalogue</Link>
       </Button>
+      <ApiStatus />
     </section>
   )
 }
