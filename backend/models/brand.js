@@ -13,7 +13,6 @@ Brand.init(
         name: {
             type: DataTypes.STRING,
             allowNull: false,
-            unique: true,
             validate: { notEmpty: { msg: "Le nom de la marque est obligatoire" } },
         },
         country: {
@@ -28,6 +27,8 @@ Brand.init(
     },
     {
         sequelize: connection,
+        // Unicité en index plutôt que "unique: true" : sync({ alter: true }) dupliquerait la contrainte à chaque migration
+        indexes: [{ unique: true, fields: ["name"] }],
     },
 );
 

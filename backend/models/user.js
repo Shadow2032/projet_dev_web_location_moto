@@ -21,7 +21,6 @@ User.init(
         email: {
             type: DataTypes.STRING,
             allowNull: false,
-            unique: true,
             validate: { isEmail: { msg: "Adresse email invalide" } },
         },
         password: {
@@ -63,6 +62,8 @@ User.init(
     },
     {
         sequelize: connection,
+        // Unicité en index plutôt que "unique: true" : sync({ alter: true }) dupliquerait la contrainte à chaque migration
+        indexes: [{ unique: true, fields: ["email"] }],
         // Par défaut, aucune lecture ne renvoie le mot de passe
         defaultScope: { attributes: { exclude: ["password"] } },
         // User.scope("withPassword") : uniquement pour vérifier le mot de passe à la connexion
