@@ -1,40 +1,24 @@
-import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Route, Routes } from 'react-router'
+import MainLayout from '@/layouts/MainLayout'
+import Home from '@/views/Home'
+import Catalog from '@/views/Catalog'
+import Login from '@/views/Login'
+import Register from '@/views/Register'
+import NotFound from '@/views/NotFound'
 
-// Page de démonstration du thème : elle sera remplacée par le routage
-// et le layout (React Router) dans une prochaine étape.
+// Table des routes du site : une URL = une page (fichier dans src/views/).
+// Toutes les pages sont affichées à l'intérieur du MainLayout (en-tête + navigation).
 export default function App() {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-8 p-6">
-      <div className="text-center">
-        <h1 className="text-5xl font-semibold tracking-tight">
-          Moto<span className="text-primary">Luxe</span>
-        </h1>
-        <p className="mt-2 text-muted-foreground">Location de motos de luxe</p>
-      </div>
-
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Ducati Panigale V4</CardTitle>
-          <CardDescription>Sportive · 1 103 cm³ · 215 ch</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-2xl font-semibold">
-            450 € <span className="text-sm font-normal text-muted-foreground">/ jour</span>
-          </p>
-        </CardContent>
-        <CardFooter className="gap-2">
-          <Button>Réserver</Button>
-          <Button variant="outline">Voir la fiche</Button>
-        </CardFooter>
-      </Card>
-    </main>
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route index element={<Home />} />
+        <Route path="catalog" element={<Catalog />} />
+        <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
+        {/* "*" attrape toutes les URL inconnues : page 404 */}
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   )
 }
