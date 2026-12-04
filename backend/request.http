@@ -11,6 +11,8 @@ Content-Type: application/json
 { mauvais json
 
 ### Inscription : doit répondre 201, avec role USER et sans le champ password
+# Le compte créé sert aux tests de profil plus bas ({{register...}})
+# @name register
 POST http://localhost:3000/api/users
 Content-Type: application/json
 
@@ -108,3 +110,40 @@ Content-Type: application/json
 {
     "email": "lucas.petit@mail.fr"
 }
+
+### Connexion avec le compte créé par « Inscription » (lancer l'inscription avant) : token gardé dans {{tokenNew}}
+# @name loginNew
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "{{register.request.body.$.email}}",
+    "password": "MotDePasse1"
+}
+
+###
+@tokenNew = {{loginNew.response.body.token}}
+@newUserId = {{register.response.body.id}}
+
+### Profil : lire son propre profil : doit répondre 200, sans le champ password
+GET http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}
+
+### Sécurité — profil sans token : doit répondre 401
+GET http://localhost:3000/api/users/{{newUserId}}
+
+### Sécurité — token modifié à la main (dernier caractère changé) : doit répondre 401
+GET http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}x
+
+### Sécurité — un USER (Lucas) lit le profil d'un autre : doit répondre 404
+GET http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenUser}}
+
+### Un ADMIN lit le profil de n'importe qui : doit répondre 200
+GET http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### Profil avec un id mal formé (ADMIN) : doit répondre 404
+GET http://localhost:3000/api/users/123
+Authorization: Bearer {{tokenAdmin}}
