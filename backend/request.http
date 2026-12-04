@@ -230,3 +230,100 @@ Authorization: Bearer {{tokenAdmin}}
 
 ### Marque supprimée : doit répondre 404
 GET http://localhost:3000/api/brands/{{brandId}}
+
+# ============================== Réservations ==============================
+# Lancer d'abord « Connexion d'un USER » (Lucas, {{tokenUser}}) et la connexion d'Emma ci-dessous
+
+### Connexion d'Emma (USER du seed) : token gardé dans {{tokenEmma}}
+# @name loginEmma
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "emma.durand@mail.fr",
+    "password": "User1234"
+}
+
+###
+@tokenEmma = {{loginEmma.response.body.$.token}}
+
+### Sécurité — mes réservations sans token : doit répondre 401
+GET http://localhost:3000/api/reservations
+
+### Mes réservations (Lucas) : doit répondre 200 { data, total }, uniquement les siennes
+# @name myReservations
+GET http://localhost:3000/api/reservations
+Authorization: Bearer {{tokenUser}}
+
+###
+# Moto de la réservation la plus récente de Lucas (Road Glide), réutilisée pour créer une réservation
+@motoId = {{myReservations.response.body.$.data[0].Motorcycle.id}}
+
+### Mes réservations filtrées et paginées : doit répondre 200 (1 par page, réservations confirmées)
+GET http://localhost:3000/api/reservations?status=CONFIRMED&page=1&itemsPerPage=1&sort=-startDate
+Authorization: Bearer {{tokenUser}}
+
+### Tri sur un champ non autorisé : doit répondre 400
+GET http://localhost:3000/api/reservations?sort=-userId
+Authorization: Bearer {{tokenUser}}
+
+### Sécurité — créer une réservation en imposant prix, statut et propriétaire : doit répondre 201
+# Le prix est recalculé (3 jours × prix journalier), le statut vaut PENDING et la réservation est à Lucas
+# @name createReservation
+POST http://localhost:3000/api/reservations
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "motorcycleId": "{{motoId}}",
+    "startDate": "{{$datetime "YYYY-MM-DD" 60 d}}",
+    "endDate": "{{$datetime "YYYY-MM-DD" 63 d}}",
+    "totalPrice": 1,
+    "status": "CONFIRMED",
+    "userId": "00000000-0000-4000-8000-000000000000"
+}
+
+###
+@reservationId = {{createReservation.response.body.$.id}}
+
+### Réserver des dates qui chevauchent la réservation précédente : doit répondre 409
+POST http://localhost:3000/api/reservations
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "motorcycleId": "{{motoId}}",
+    "startDate": "{{$datetime "YYYY-MM-DD" 61 d}}",
+    "endDate": "{{$datetime "YYYY-MM-DD" 62 d}}"
+}
+
+### Réserver avec une date de début passée : doit répondre 422, avec l'erreur sur le champ startDate
+POST http://localhost:3000/api/reservations
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "motorcycleId": "{{motoId}}",
+    "startDate": "2020-01-01",
+    "endDate": "2020-01-03"
+}
+
+### Détail de sa réservation (Lucas) : doit répondre 200
+GET http://localhost:3000/api/reservations/{{reservationId}}
+Authorization: Bearer {{tokenUser}}
+
+### Sécurité — Emma lit la réservation de Lucas : doit répondre 404
+GET http://localhost:3000/api/reservations/{{reservationId}}
+Authorization: Bearer {{tokenEmma}}
+
+### Sécurité — Emma annule la réservation de Lucas : doit répondre 404
+PATCH http://localhost:3000/api/reservations/{{reservationId}}/cancel
+Authorization: Bearer {{tokenEmma}}
+
+### Annulation de sa réservation (Lucas, plus de 48 h avant le début) : doit répondre 200, statut CANCELLED
+PATCH http://localhost:3000/api/reservations/{{reservationId}}/cancel
+Authorization: Bearer {{tokenUser}}
+
+### Annuler une réservation déjà annulée : doit répondre 409
+PATCH http://localhost:3000/api/reservations/{{reservationId}}/cancel
+Authorization: Bearer {{tokenUser}}
