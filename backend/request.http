@@ -9,3 +9,49 @@ POST http://localhost:3000/api/health
 Content-Type: application/json
 
 { mauvais json
+
+### Inscription : doit répondre 201, avec role USER et sans le champ password
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "nouveau{{$randomInt 1000 99999}}@mail.fr",
+    "password": "MotDePasse1",
+    "firstName": "Jean",
+    "lastName": "Dupont",
+    "licenseNumber": "20XY12345",
+    "licenseDate": "2020-05-14"
+}
+
+### Sécurité — inscription avec "role": "ADMIN" : le compte doit être créé en USER
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "pirate{{$randomInt 1000 99999}}@mail.fr",
+    "password": "MotDePasse1",
+    "firstName": "Pirate",
+    "lastName": "Admin",
+    "role": "ADMIN"
+}
+
+### Inscription avec un email déjà utilisé (compte du seed) : doit répondre 409
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "lucas.petit@mail.fr",
+    "password": "MotDePasse1",
+    "firstName": "Lucas",
+    "lastName": "Petit"
+}
+
+### Inscription avec des données invalides : doit répondre 422 avec le détail par champ
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "pas-un-email",
+    "password": "court",
+    "firstName": ""
+}

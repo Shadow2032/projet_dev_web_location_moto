@@ -1,4 +1,5 @@
 import { Router } from "express";
+import userRouter from "./user.js";
 
 // Routeur principal, monté sur /api dans server.js.
 // Chaque ressource a son propre fichier de routes, branché ici, par exemple :
@@ -10,5 +11,7 @@ const router = new Router();
 router.get("/health", (req, res) => {
     res.json({ status: "ok" });
 });
+
+router.use("/users", userRouter);
 
 export default router;
