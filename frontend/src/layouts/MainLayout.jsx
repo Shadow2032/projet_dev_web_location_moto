@@ -1,5 +1,6 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 
 // Liens de la barre de navigation : ajouter une entrée ici pour une nouvelle page
@@ -10,6 +11,14 @@ const navLinks = [
 
 // Mise en page commune à toutes les pages : en-tête en haut, page courante en dessous.
 export default function MainLayout() {
+  const { user, isLoading, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    navigate('/')
+  }
+
   return (
     <div className="flex min-h-svh flex-col">
       <header className="border-b">
@@ -37,13 +46,27 @@ export default function MainLayout() {
             ))}
           </nav>
 
+          {/* Rien pendant la vérification du token, puis prénom + Déconnexion, ou Connexion + Inscription */}
           <div className="flex items-center gap-2">
-            <Button variant="ghost" asChild>
-              <Link to="/login">Connexion</Link>
-            </Button>
-            <Button asChild>
-              <Link to="/register">Inscription</Link>
-            </Button>
+            {isLoading ? null : user ? (
+              <>
+                <span className="text-sm text-muted-foreground">
+                  Bonjour, <span className="text-foreground">{user.firstName}</span>
+                </span>
+                <Button variant="ghost" onClick={handleLogout}>
+                  Déconnexion
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link to="/login">Connexion</Link>
+                </Button>
+                <Button asChild>
+                  <Link to="/register">Inscription</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </header>
