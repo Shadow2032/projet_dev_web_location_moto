@@ -55,3 +55,56 @@ Content-Type: application/json
     "password": "court",
     "firstName": ""
 }
+
+### Connexion d'un USER (seed) : doit répondre 200 { token }
+# Le token est gardé dans {{tokenUser}} pour les requêtes suivantes
+# @name loginUser
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "lucas.petit@mail.fr",
+    "password": "User1234"
+}
+
+###
+@tokenUser = {{loginUser.response.body.token}}
+
+### Connexion d'un ADMIN (seed) : doit répondre 200 { token }, gardé dans {{tokenAdmin}}
+# @name loginAdmin
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "admin@motoluxe.fr",
+    "password": "Admin1234"
+}
+
+###
+@tokenAdmin = {{loginAdmin.response.body.token}}
+
+### Connexion avec un mauvais mot de passe : doit répondre 401
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "lucas.petit@mail.fr",
+    "password": "MauvaisMotDePasse"
+}
+
+### Sécurité — connexion avec un email inconnu : doit répondre 401 avec le même message (on ne révèle pas si le compte existe)
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "inconnu@mail.fr",
+    "password": "MauvaisMotDePasse"
+}
+
+### Connexion sans mot de passe : doit répondre 400
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "lucas.petit@mail.fr"
+}
