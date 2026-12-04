@@ -7,7 +7,7 @@ const router = new Router();
 router.post("", async (req, res) => {
     const { email, password, firstName, lastName, licenseNumber, licenseDate } = req.body ?? {};
     const user = await User.create({ email, password, firstName, lastName, licenseNumber, licenseDate });
-    res.status(200).json(user);
+    res.status(201).json(user);
 });
 
 export default router;
