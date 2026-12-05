@@ -52,14 +52,9 @@ export default function MainLayout() {
           {/* Rien pendant la vérification du token, puis prénom + Déconnexion, ou Connexion + Inscription */}
           <div className="flex items-center gap-2">
             {isLoading ? null : user ? (
-              <>
-                <span className="text-sm text-muted-foreground">
-                  Bonjour, <span className="text-foreground">{user.firstName}</span>
-                </span>
-                <Button variant="ghost" onClick={handleLogout}>
-                  Déconnexion
-                </Button>
-              </>
+              <Button variant="ghost" onClick={handleLogout}>
+                Déconnexion
+              </Button>
             ) : (
               <>
                 <Button variant="ghost" asChild>
