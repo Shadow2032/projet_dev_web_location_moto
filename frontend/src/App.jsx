@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router'
 import MainLayout from '@/layouts/MainLayout'
 import Home from '@/views/Home'
 import Catalog from '@/views/Catalog'
+import MotorcycleDetail from '@/views/MotorcycleDetail'
 import Login from '@/views/Login'
 import Register from '@/views/Register'
 import NotFound from '@/views/NotFound'
@@ -17,6 +18,7 @@ export default function App() {
       <Route element={<MainLayout />}>
         <Route index element={<Home />} />
         <Route path="catalog" element={<Catalog />} />
+        <Route path="motorcycles/:id" element={<MotorcycleDetail />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
 
