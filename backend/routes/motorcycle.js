@@ -94,7 +94,7 @@ router.get("", async (req, res) => {
     const limit = Math.min(Math.max(parseInt(req.query.itemsPerPage, 10) || 12, 1), 50);
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     // page 1 = les premières motos
-    const offset = page * limit;
+    const offset = (page - 1) * limit;
 
     const { rows, count } = await Motorcycle.findAndCountAll({
         where, order, limit, offset, attributes: PUBLIC_ATTRIBUTES, include: [brandInclude],
@@ -193,7 +193,7 @@ router.delete("/:id", checkAuth, checkRole("ADMIN"), async (req, res) => {
     const motorcycle = await findMotorcycle(req.params.id);
     if (!motorcycle) return res.status(404).json(NOT_FOUND);
 
-    const reservations = await Reservation.count({ where: { motorcycleId: motorcycle.brandId } });
+    const reservations = await Reservation.count({ where: { motorcycleId: motorcycle.id } });
     if (reservations > 0) {
         return res.status(409).json({
             error: `Impossible de supprimer cette moto : ${reservations} réservation(s) y sont rattachées. Passez-la plutôt en statut RETIRED`,
