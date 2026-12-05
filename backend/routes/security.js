@@ -19,7 +19,7 @@ router.post("/login", async (req, res) => {
 
     // Même réponse si l'email est inconnu ou si le mot de passe est faux : on ne révèle pas quels comptes existent
     if (!user || !(await bcrypt.compare(password, user.password))) {
-        return res.status(403).json({ error: "Email ou mot de passe incorrect" });
+        return res.status(401).json({ error: "Email ou mot de passe incorrect" });
     }
 
     // Le contenu d'un JWT est lisible par tous : on n'y met que l'id (subject), le reste est relu en base

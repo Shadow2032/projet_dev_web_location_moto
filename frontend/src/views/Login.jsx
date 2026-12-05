@@ -45,6 +45,8 @@ export default function Login() {
     } catch (error) {
       // Message renvoyé par l'API ("Email ou mot de passe incorrect"), ou API injoignable
       setApiError(error.status ? error.message : 'Impossible de joindre le serveur, réessayez plus tard')
+      // Réactive le bouton pour pouvoir corriger et réessayer
+      setIsSubmitting(false)
     }
   }
 
