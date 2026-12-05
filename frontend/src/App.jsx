@@ -5,6 +5,9 @@ import Catalog from '@/views/Catalog'
 import Login from '@/views/Login'
 import Register from '@/views/Register'
 import NotFound from '@/views/NotFound'
+import MyReservations from '@/views/MyReservations'
+import Dashboard from '@/views/admin/Dashboard'
+import ProtectedRoute from '@/components/ProtectedRoute'
 
 // Table des routes du site : une URL = une page (fichier dans src/views/).
 // Toutes les pages sont affichées à l'intérieur du MainLayout (en-tête + navigation).
@@ -16,6 +19,17 @@ export default function App() {
         <Route path="catalog" element={<Catalog />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+
+        {/* Membres connectés (USER ou ADMIN) */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="reservations" element={<MyReservations />} />
+        </Route>
+
+        {/* Admins uniquement : toutes les pages sous /admin */}
+        <Route path="admin" element={<ProtectedRoute roles={['ADMIN']} />}>
+          <Route index element={<Dashboard />} />
+        </Route>
+
         {/* "*" attrape toutes les URL inconnues : page 404 */}
         <Route path="*" element={<NotFound />} />
       </Route>
