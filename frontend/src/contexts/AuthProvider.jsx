@@ -73,8 +73,9 @@ export default function AuthProvider({ children }) {
     }
   }, [])
 
+  // Après une modification du profil : la page passe l'utilisateur renvoyé par l'API (prénom à jour dans tout le site)
   const value = useMemo(
-    () => ({ user, isLoading, isAdmin: user?.role === 'ADMIN', login, logout }),
+    () => ({ user, isLoading, isAdmin: user?.role === 'ADMIN', login, logout, updateUser: setUser }),
     [user, isLoading, login, logout],
   )
 

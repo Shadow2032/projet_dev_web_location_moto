@@ -5,6 +5,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 const ADMIN_PAGES = [
   { to: '/admin/reservations', title: 'Réservations', description: 'Confirmer ou refuser les demandes des clients' },
   { to: '/admin/brands', title: 'Marques', description: 'Ajouter, modifier ou supprimer une marque' },
+  { to: '/admin/users', title: 'Utilisateurs', description: 'Consulter les comptes et gérer les droits d’administrateur' },
 ]
 
 export default function Dashboard() {

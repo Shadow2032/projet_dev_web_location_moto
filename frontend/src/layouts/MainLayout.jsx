@@ -9,6 +9,7 @@ const navLinks = [
   { to: '/', label: 'Accueil' },
   { to: '/catalog', label: 'Catalogue' },
   { to: '/reservations', label: 'Mes réservations', roles: ['USER', 'ADMIN'] },
+  { to: '/profile', label: 'Mon profil', roles: ['USER', 'ADMIN'] },
   { to: '/admin', label: 'Administration', roles: ['ADMIN'] },
 ]
 

@@ -8,9 +8,11 @@ import Register from '@/views/Register'
 import NotFound from '@/views/NotFound'
 import MyReservations from '@/views/MyReservations'
 import ReservationDetail from '@/views/ReservationDetail'
+import Profile from '@/views/Profile'
 import Dashboard from '@/views/admin/Dashboard'
 import AdminBrands from '@/views/admin/AdminBrands'
 import AdminReservations from '@/views/admin/AdminReservations'
+import AdminUsers from '@/views/admin/AdminUsers'
 import ProtectedRoute from '@/components/ProtectedRoute'
 
 // Table des routes du site : une URL = une page (fichier dans src/views/).
@@ -29,6 +31,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="reservations" element={<MyReservations />} />
           <Route path="reservations/:id" element={<ReservationDetail />} />
+          <Route path="profile" element={<Profile />} />
         </Route>
 
         {/* Admins uniquement : toutes les pages sous /admin */}
@@ -36,6 +39,7 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="brands" element={<AdminBrands />} />
           <Route path="reservations" element={<AdminReservations />} />
+          <Route path="users" element={<AdminUsers />} />
         </Route>
 
         {/* "*" attrape toutes les URL inconnues : page 404 */}

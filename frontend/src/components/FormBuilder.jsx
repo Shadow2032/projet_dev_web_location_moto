@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import PasswordInput from '@/components/PasswordInput'
 import { cn } from '@/lib/utils'
 
 // Liste déroulante native en thème sombre (même style que les filtres du catalogue)
@@ -21,7 +22,8 @@ function toInputValue(field, value) {
 // Valeur envoyée à l'API : un nombre pour les champs number, null pour un champ vide (le back attend null, pas "")
 function toApiValue(field, value) {
   if (field.type === 'checkbox') return value
-  const text = typeof value === 'string' ? value.trim() : value
+  // Les espaces autour d'un mot de passe en font partie : on ne les retire pas
+  const text = typeof value === 'string' && field.type !== 'password' ? value.trim() : value
   if (text === '') return null
   if (field.type === 'number') return Number(text)
   return text
@@ -85,11 +87,16 @@ function FieldControl({ field, value, error, onChange }) {
   if (field.type === 'checkbox') {
     return <input {...common} type="checkbox" className="size-4 accent-primary" checked={value} onChange={onChange} />
   }
+  // Mot de passe : même champ qu'à l'inscription, avec le bouton pour l'afficher
+  if (field.type === 'password') {
+    return <PasswordInput {...common} autoComplete={field.autoComplete} value={value} onChange={onChange} />
+  }
   return (
     <Input
       {...common}
       type={field.type ?? 'text'}
       placeholder={field.placeholder}
+      autoComplete={field.autoComplete}
       min={field.min}
       max={field.max}
       step={field.step ?? (field.type === 'number' ? 'any' : undefined)}
