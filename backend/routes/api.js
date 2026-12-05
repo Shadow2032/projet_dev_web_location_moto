@@ -4,6 +4,7 @@ import securityRouter from "./security.js";
 import brandRouter from "./brand.js";
 import reservationRouter from "./reservation.js";
 import motorcycleRouter from "./motorcycle.js";
+import adminMotorcycleRouter from "./admin-motorcycle.js";
 
 // Routeur principal, monté sur /api dans server.js.
 // Chaque ressource a son propre fichier de routes, branché ici, par exemple :
@@ -21,5 +22,7 @@ router.use("/security", securityRouter);
 router.use("/brands", brandRouter);
 router.use("/reservations", reservationRouter);
 router.use("/motorcycles", motorcycleRouter);
+// Routes admin : chaque partie branche son propre fichier sur /admin
+router.use("/admin", adminMotorcycleRouter);
 
 export default router;
