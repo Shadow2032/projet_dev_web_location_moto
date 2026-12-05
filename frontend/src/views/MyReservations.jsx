@@ -2,60 +2,35 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import ReservationStatusBadge from '@/components/ReservationStatusBadge'
 import { apiFetch } from '@/lib/api'
+import { RESERVATION_STATUSES, formatDate, formatPrice } from '@/lib/reservations'
 
 const ITEMS_PER_PAGE = 5
-
-// Libellé et couleur du badge pour chaque statut renvoyé par l'API
-const STATUSES = {
-  PENDING: { label: 'En attente', className: 'border-amber-500/40 bg-amber-500/10 text-amber-400' },
-  CONFIRMED: { label: 'Confirmée', className: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' },
-  ONGOING: { label: 'En cours', className: 'border-sky-500/40 bg-sky-500/10 text-sky-400' },
-  COMPLETED: { label: 'Terminée', className: 'border-border bg-muted text-muted-foreground' },
-  CANCELLED: { label: 'Annulée', className: 'border-border bg-muted text-muted-foreground' },
-  REJECTED: { label: 'Refusée', className: 'border-destructive/40 bg-destructive/10 text-destructive' },
-}
-
-// "2026-12-06" → "6 déc. 2026" ; en UTC pour ne pas décaler le jour selon le fuseau
-function formatDate(value) {
-  return new Date(`${value}T00:00:00Z`).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-}
-
-function formatPrice(value) {
-  return Number(value).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
-}
-
-function StatusBadge({ status }) {
-  const { label, className } = STATUSES[status] ?? { label: status, className: '' }
-  return <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${className}`}>{label}</span>
-}
 
 function ReservationCard({ reservation }) {
   const motorcycle = reservation.Motorcycle
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        {motorcycle?.imageUrl && (
-          <img src={motorcycle.imageUrl} alt="" className="h-24 w-full rounded-md object-cover sm:w-36" />
-        )}
-        <div className="flex-1 space-y-1">
-          <p className="text-sm text-muted-foreground">{motorcycle?.Brand?.name}</p>
-          <p className="text-lg font-semibold">{motorcycle?.model}</p>
-          <p className="text-sm">
-            Du {formatDate(reservation.startDate)} au {formatDate(reservation.endDate)}
-          </p>
-        </div>
-        <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-          <StatusBadge status={reservation.status} />
-          <p className="text-lg font-semibold text-primary">{formatPrice(reservation.totalPrice)}</p>
-        </div>
-      </CardContent>
-    </Card>
+    <Link to={`/reservations/${reservation.id}`} className="block rounded-xl transition-colors hover:bg-muted/30">
+      <Card className="bg-transparent">
+        <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          {motorcycle?.imageUrl && (
+            <img src={motorcycle.imageUrl} alt="" className="h-24 w-full rounded-md object-cover sm:w-36" />
+          )}
+          <div className="flex-1 space-y-1">
+            <p className="text-sm text-muted-foreground">{motorcycle?.Brand?.name}</p>
+            <p className="text-lg font-semibold">{motorcycle?.model}</p>
+            <p className="text-sm">
+              Du {formatDate(reservation.startDate)} au {formatDate(reservation.endDate)}
+            </p>
+          </div>
+          <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+            <ReservationStatusBadge status={reservation.status} />
+            <p className="text-lg font-semibold text-primary">{formatPrice(reservation.totalPrice)}</p>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   )
 }
 
@@ -101,7 +76,7 @@ export default function MyReservations() {
     setError('')
   }
 
-  const filters = [['', 'Toutes'], ...Object.entries(STATUSES).map(([key, { label }]) => [key, label])]
+  const filters = [['', 'Toutes'], ...Object.entries(RESERVATION_STATUSES).map(([key, { label }]) => [key, label])]
 
   return (
     <section className="space-y-6">
