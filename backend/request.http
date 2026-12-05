@@ -581,3 +581,33 @@ Authorization: Bearer {{tokenUser}}
 
 ### Sécurité — liste admin des réservations sans token : doit répondre 401
 GET http://localhost:3000/api/admin/reservations
+
+# ============================== Admin — utilisateurs ==============================
+# Lancer d'abord « Connexion d'un USER » et « Connexion d'un ADMIN »
+
+### Liste des utilisateurs (ADMIN) : doit répondre 200 { data, total }, 8 utilisateurs, sans le champ password
+GET http://localhost:3000/api/users?itemsPerPage=50
+Authorization: Bearer {{tokenAdmin}}
+
+### Liste paginée (ADMIN) : 5 utilisateurs sur cette page, total = 8
+GET http://localhost:3000/api/users?page=1&itemsPerPage=5
+Authorization: Bearer {{tokenAdmin}}
+
+### Filtre par rôle (ADMIN) : doit répondre 200 avec les 3 admins
+GET http://localhost:3000/api/users?role=ADMIN
+Authorization: Bearer {{tokenAdmin}}
+
+### Recherche sur le nom, le prénom ou l'email (ADMIN) : doit trouver Emma Durand
+GET http://localhost:3000/api/users?search=durand
+Authorization: Bearer {{tokenAdmin}}
+
+### Tri sur un champ non prévu (ADMIN) : doit répondre 400
+GET http://localhost:3000/api/users?sort=password
+Authorization: Bearer {{tokenAdmin}}
+
+### Sécurité — un USER lit la liste des utilisateurs : doit répondre 403
+GET http://localhost:3000/api/users
+Authorization: Bearer {{tokenUser}}
+
+### Sécurité — liste des utilisateurs sans token : doit répondre 401
+GET http://localhost:3000/api/users
