@@ -7,6 +7,7 @@ import motorcycleRouter from "./motorcycle.js";
 import adminMotorcycleRouter from "./admin-motorcycle.js";
 import adminMaintenanceRouter from "./admin-maintenance.js";
 import adminReservationRouter from "./admin-reservation.js";
+import adminUsageLogRouter from "./admin-usage-log.js";
 
 // Routeur principal, monté sur /api dans server.js.
 // Chaque ressource a son propre fichier de routes, branché ici, par exemple :
@@ -28,5 +29,6 @@ router.use("/motorcycles", motorcycleRouter);
 router.use("/admin", adminMotorcycleRouter);
 router.use("/admin", adminMaintenanceRouter);
 router.use("/admin", adminReservationRouter);
+router.use("/admin", adminUsageLogRouter);
 
 export default router;
