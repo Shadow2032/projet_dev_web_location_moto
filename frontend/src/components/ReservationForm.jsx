@@ -104,12 +104,9 @@ export default function ReservationForm({ motorcycle }) {
       </div>
 
       {days > 0 && (
-        <div className="flex justify-between rounded-md bg-muted/40 px-3 py-2 text-foreground">
-          <span>
-            {days} jour{days > 1 ? 's' : ''} × {formatPrice(motorcycle.dailyPrice)}
-          </span>
-          <span className="font-semibold text-primary">≈ {formatPrice(days * motorcycle.dailyPrice)}</span>
-        </div>
+        <p className="rounded-md bg-muted/40 px-3 py-2 text-center text-base text-foreground">
+          Coût total : <span className="font-semibold text-primary">{formatPrice(days * motorcycle.dailyPrice)}</span>
+        </p>
       )}
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>
