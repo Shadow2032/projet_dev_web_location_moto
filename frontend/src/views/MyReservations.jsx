@@ -70,7 +70,10 @@ export default function MyReservations() {
   // Recharge la liste à chaque changement de filtre ou de page
   useEffect(() => {
     let ignore = false // ignore une réponse arrivée après un changement de filtre plus récent
-    apiFetch(`/reservations?status=${status}&page=${page}&itemsPerPage=${ITEMS_PER_PAGE}`)
+    // « Toutes » : on n'envoie pas de paramètre status du tout (le back refuse un statut vide)
+    const params = new URLSearchParams({ page, itemsPerPage: ITEMS_PER_PAGE })
+    if (status) params.set('status', status)
+    apiFetch(`/reservations?${params}`)
       .then(({ data, total }) => {
         if (ignore) return
         setReservations(data)
