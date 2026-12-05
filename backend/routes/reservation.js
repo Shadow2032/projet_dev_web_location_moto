@@ -41,7 +41,7 @@ router.patch("/:id/cancel", async (req, res) => {
 router.use((error, req, res, next) => {
     if (!(error instanceof ReservationError)) return next(error);
     if (error.status === 422 && error.field) {
-        return res.status(422).json({ errors: { field: [error.message] } });
+        return res.status(422).json({ errors: { [error.field]: [error.message] } });
     }
     res.status(error.status).json({ error: error.message });
 });
