@@ -23,7 +23,7 @@ async function findBrand(id) {
 
 // Liste publique, par ordre alphabétique (quelques marques seulement : pas de pagination)
 router.get("", async (req, res) => {
-    const brands = await Brand.findAll({ order: [["name", "DESC"]] });
+    const brands = await Brand.findAll({ order: [["name", "ASC"]] });
     res.json(brands);
 });
 
