@@ -95,7 +95,7 @@ export default function Register() {
     } catch (error) {
       if (error.status === 422 || error.status === 409) {
         // Erreurs par champ (email déjà utilisé, mot de passe trop court…) : affichées sous chaque champ
-        setErrors(firstMessages(error.data))
+        setErrors(firstMessages(error.data?.errors))
       } else {
         setApiError(error.status ? error.message : 'Impossible de joindre le serveur, réessayez plus tard')
       }
