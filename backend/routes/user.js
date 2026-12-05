@@ -68,4 +68,26 @@ router.get("/:id", checkAuth, async (req, res) => {
     res.json(user);
 });
 
+// Changement de rôle : ADMIN uniquement. Seul role est lu dans le body.
+// Un admin ne peut pas se retirer lui-même ses droits : il ne pourrait plus revenir en arrière
+router.patch("/:id/role", checkAuth, checkRole("ADMIN"), async (req, res) => {
+    const { id } = req.params;
+    const { role } = req.body ?? {};
+
+    if (!ROLES.includes(role)) {
+        return res.status(422).json({ errors: { role: [`Rôle inconnu (valeurs possibles : ${ROLES.join(", ")})`] } });
+    }
+    if (!UUID_REGEX.test(id)) return res.status(404).json({ error: "Utilisateur introuvable" });
+
+    const user = await User.findByPk(id);
+    if (!user) return res.status(404).json({ error: "Utilisateur introuvable" });
+    if (user.id === req.user.id && role !== "ADMIN") {
+        return res.status(409).json({ error: "Vous ne pouvez pas retirer vos propres droits d'administrateur" });
+    }
+
+    // fields : même si l'objet contenait autre chose, seul le rôle peut être modifié ici
+    await user.update({ role }, { fields: ["role"] });
+    res.status(201).json(user);
+});
+
 export default router;
