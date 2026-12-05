@@ -55,7 +55,7 @@ export default function ReservationForm({ motorcycle }) {
         method: 'POST',
         body: { motorcycleId: motorcycle.id, startDate, endDate },
       })
-      navigate(`/reservation/${reservation.id}`)
+      navigate(`/reservations/${reservation.id}`)
     } catch (error) {
       if (error.status === 422 && error.data?.errors) {
         // Erreur sur un champ précis (dates) : affichée sous le champ concerné

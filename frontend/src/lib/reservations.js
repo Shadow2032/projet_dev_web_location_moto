@@ -27,7 +27,7 @@ export function formatPrice(value) {
 
 // Nombre de jours facturés, même calcul que le back
 export function countDays(startDate, endDate) {
-  return Math.round((new Date(endDate) - new Date(startDate)) / DAY_MS) + 1
+  return Math.round((new Date(endDate) - new Date(startDate)) / DAY_MS)
 }
 
 // Même règle que le back (qui revérifie de toute façon) : sert seulement à afficher ou masquer le bouton
