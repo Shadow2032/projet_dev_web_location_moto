@@ -790,3 +790,77 @@ Content-Type: application/json
 {
     "status": "CONFIRMED"
 }
+
+# ============================== Admin — rôles ==============================
+# Lancer d'abord « Connexion d'un USER », « Connexion d'un ADMIN » et « Profil : lire son propre profil »
+
+### Recherche de Thomas Roux (ADMIN) : son id est gardé dans {{thomasId}}
+# @name thomas
+GET http://localhost:3000/api/users?search=roux
+Authorization: Bearer {{tokenAdmin}}
+
+###
+@thomasId = {{thomas.response.body.$.data[0].id}}
+
+### Passer Thomas admin (ADMIN) : doit répondre 200 avec role ADMIN, sans le champ password
+PATCH http://localhost:3000/api/users/{{thomasId}}/role
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "role": "ADMIN"
+}
+
+### Remettre Thomas en USER (ADMIN) : doit répondre 200 avec role USER
+PATCH http://localhost:3000/api/users/{{thomasId}}/role
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "role": "USER",
+    "email": "pirate@mail.fr"
+}
+
+### Rôle inconnu (ADMIN) : doit répondre 422 sur le champ role
+PATCH http://localhost:3000/api/users/{{thomasId}}/role
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "role": "SUPERADMIN"
+}
+
+### Recherche de l'admin connecté (Alexandre) : son id est gardé dans {{adminId}}
+# @name me
+GET http://localhost:3000/api/users?search=alexandre@motoluxe.fr
+Authorization: Bearer {{tokenAdmin}}
+
+###
+@adminId = {{me.response.body.$.data[0].id}}
+
+### Un admin se retire ses propres droits : doit répondre 409
+PATCH http://localhost:3000/api/users/{{adminId}}/role
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "role": "USER"
+}
+
+### Utilisateur inexistant (ADMIN) : doit répondre 404
+PATCH http://localhost:3000/api/users/00000000-0000-4000-8000-000000000000/role
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "role": "ADMIN"
+}
+
+### Sécurité — un USER se donne le rôle ADMIN : doit répondre 403
+PATCH http://localhost:3000/api/users/{{thomasId}}/role
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "role": "ADMIN"
+}
