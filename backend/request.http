@@ -706,3 +706,87 @@ Authorization: Bearer {{tokenAdmin}}
 ### Entretien supprimé : doit répondre 404
 DELETE http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances/{{maintenanceId}}
 Authorization: Bearer {{tokenAdmin}}
+
+# ============================== Admin — validation des réservations ==============================
+# Lancer d'abord « Connexion d'un USER » et « Connexion d'un ADMIN ». Relancer le seed pour rejouer la section
+
+### Demandes en attente, la plus proche d'abord (ADMIN) : ids gardés dans {{pendingId}} et {{otherPendingId}}
+# @name pending
+GET http://localhost:3000/api/admin/reservations?status=PENDING&sort=startDate
+Authorization: Bearer {{tokenAdmin}}
+
+###
+@pendingId = {{pending.response.body.$.data[0].id}}
+@otherPendingId = {{pending.response.body.$.data[1].id}}
+
+### Confirmer une demande (ADMIN) : doit répondre 200, statut CONFIRMED
+PATCH http://localhost:3000/api/admin/reservations/{{pendingId}}/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "status": "CONFIRMED"
+}
+
+### Refuser une autre demande (ADMIN) : doit répondre 200, statut REJECTED
+PATCH http://localhost:3000/api/admin/reservations/{{otherPendingId}}/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "status": "REJECTED"
+}
+
+### Changement interdit, refusée → confirmée (ADMIN) : doit répondre 409
+PATCH http://localhost:3000/api/admin/reservations/{{otherPendingId}}/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "status": "CONFIRMED"
+}
+
+### Passage en cours à la main (ADMIN) : doit répondre 409 (réservé aux états des lieux)
+PATCH http://localhost:3000/api/admin/reservations/{{pendingId}}/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "status": "ONGOING"
+}
+
+### Statut inconnu (ADMIN) : doit répondre 422 sur le champ status
+PATCH http://localhost:3000/api/admin/reservations/{{pendingId}}/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "status": "PAYEE"
+}
+
+### Annuler une réservation confirmée (ADMIN) : doit répondre 200, statut CANCELLED
+PATCH http://localhost:3000/api/admin/reservations/{{pendingId}}/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "status": "CANCELLED"
+}
+
+### Réservation inexistante (ADMIN) : doit répondre 404
+PATCH http://localhost:3000/api/admin/reservations/00000000-0000-4000-8000-000000000000/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "status": "CONFIRMED"
+}
+
+### Sécurité — un USER valide une réservation : doit répondre 403
+PATCH http://localhost:3000/api/admin/reservations/{{pendingId}}/status
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "status": "CONFIRMED"
+}
