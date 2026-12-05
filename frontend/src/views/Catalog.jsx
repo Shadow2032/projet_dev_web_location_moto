@@ -13,7 +13,10 @@ const STATUSES = {
   MAINTENANCE: { label: 'En maintenance', className: 'text-amber-400' },
   RETIRED: { label: 'Retirée', className: 'text-muted-foreground' },
 }
-const SELECT_CLASS = 'h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm dark:bg-input/30'
+// La liste déroulante d'un <select> est dessinée par le navigateur : color-scheme dark la passe en thème sombre,
+// et les <option> reprennent les couleurs des menus shadcn (sinon texte clair sur fond blanc, illisible)
+const SELECT_CLASS =
+  'h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm [color-scheme:dark] dark:bg-input/30 [&>option]:bg-popover [&>option]:text-popover-foreground'
 
 function formatPrice(value) {
   return `${Number(value).toLocaleString('fr-FR')} €`
