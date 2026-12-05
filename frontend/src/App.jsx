@@ -11,6 +11,7 @@ import ReservationDetail from '@/views/ReservationDetail'
 import Profile from '@/views/Profile'
 import Dashboard from '@/views/admin/Dashboard'
 import AdminBrands from '@/views/admin/AdminBrands'
+import AdminMotorcycles from '@/views/admin/AdminMotorcycles'
 import AdminReservations from '@/views/admin/AdminReservations'
 import AdminUsers from '@/views/admin/AdminUsers'
 import ProtectedRoute from '@/components/ProtectedRoute'
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="admin" element={<ProtectedRoute roles={['ADMIN']} />}>
           <Route index element={<Dashboard />} />
           <Route path="brands" element={<AdminBrands />} />
+          <Route path="motorcycles" element={<AdminMotorcycles />} />
           <Route path="reservations" element={<AdminReservations />} />
           <Route path="users" element={<AdminUsers />} />
         </Route>
