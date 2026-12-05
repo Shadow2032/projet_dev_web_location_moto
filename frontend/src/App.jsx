@@ -7,6 +7,7 @@ import Login from '@/views/Login'
 import Register from '@/views/Register'
 import NotFound from '@/views/NotFound'
 import MyReservations from '@/views/MyReservations'
+import ReservationDetail from '@/views/ReservationDetail'
 import Dashboard from '@/views/admin/Dashboard'
 import ProtectedRoute from '@/components/ProtectedRoute'
 
@@ -25,6 +26,7 @@ export default function App() {
         {/* Membres connectés (USER ou ADMIN) */}
         <Route element={<ProtectedRoute />}>
           <Route path="reservations" element={<MyReservations />} />
+          <Route path="reservations/:id" element={<ReservationDetail />} />
         </Route>
 
         {/* Admins uniquement : toutes les pages sous /admin */}
