@@ -1019,3 +1019,30 @@ Content-Type: application/json
 ### Sécurité — un USER lit l'historique d'une moto : doit répondre 403
 GET http://localhost:3000/api/admin/motorcycles/{{returnMotoId}}/usage-logs
 Authorization: Bearer {{tokenUser}}
+
+# ============================== Admin — statistiques ==============================
+# Lancer d'abord « Connexion d'un USER » et « Connexion d'un ADMIN », sur une base qui sort du seed
+
+### Statistiques des 6 derniers mois (ADMIN) : doit répondre 200 ; revenueByMonth contient 6 mois, le dernier est le mois en cours
+# Avec le seed : 4 locations pour 4 680 €, 3 demandes en attente ; la location de la K 1600 GTL (commencée il y a 3 jours) est dans le mois de son début
+GET http://localhost:3000/api/admin/stats
+Authorization: Bearer {{tokenAdmin}}
+
+### Statistiques du mois en cours seulement (ADMIN) : doit répondre 200 avec un seul mois dans revenueByMonth
+GET http://localhost:3000/api/admin/stats?months=1
+Authorization: Bearer {{tokenAdmin}}
+
+### Période sur deux ans (ADMIN) : doit répondre 200 avec 24 mois
+GET http://localhost:3000/api/admin/stats?months=24
+Authorization: Bearer {{tokenAdmin}}
+
+### Période invalide : doit répondre 400
+GET http://localhost:3000/api/admin/stats?months=36
+Authorization: Bearer {{tokenAdmin}}
+
+### Sécurité — un USER lit les statistiques : doit répondre 403
+GET http://localhost:3000/api/admin/stats
+Authorization: Bearer {{tokenUser}}
+
+### Sécurité — sans être connecté : doit répondre 401
+GET http://localhost:3000/api/admin/stats
