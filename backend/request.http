@@ -550,3 +550,34 @@ Authorization: Bearer {{tokenUser}}
 
 ### Sécurité — liste admin sans token : doit répondre 401
 GET http://localhost:3000/api/admin/motorcycles
+
+# ============================== Admin — réservations ==============================
+# Lancer d'abord « Connexion d'un USER » et « Connexion d'un ADMIN »
+
+### Liste admin de toutes les réservations (ADMIN) : doit répondre 200 { data, total }, avec le client (sans password) et la moto
+# @name adminReservations
+GET http://localhost:3000/api/admin/reservations?itemsPerPage=50
+Authorization: Bearer {{tokenAdmin}}
+
+### Réservations à valider (ADMIN) : doit répondre 200, uniquement des PENDING
+GET http://localhost:3000/api/admin/reservations?status=PENDING
+Authorization: Bearer {{tokenAdmin}}
+
+### Plusieurs statuts (ADMIN) : réservations confirmées ou en cours (états des lieux à faire)
+GET http://localhost:3000/api/admin/reservations?status=CONFIRMED,ONGOING&sort=startDate
+Authorization: Bearer {{tokenAdmin}}
+
+### Recherche par client (ADMIN) : doit trouver les réservations de Lucas
+GET http://localhost:3000/api/admin/reservations?search=lucas
+Authorization: Bearer {{tokenAdmin}}
+
+### Statut inconnu (ADMIN) : doit répondre 400
+GET http://localhost:3000/api/admin/reservations?status=PAYEE
+Authorization: Bearer {{tokenAdmin}}
+
+### Sécurité — un USER appelle la liste admin des réservations : doit répondre 403
+GET http://localhost:3000/api/admin/reservations
+Authorization: Bearer {{tokenUser}}
+
+### Sécurité — liste admin des réservations sans token : doit répondre 401
+GET http://localhost:3000/api/admin/reservations
