@@ -1046,3 +1046,100 @@ Authorization: Bearer {{tokenUser}}
 
 ### Sécurité — sans être connecté : doit répondre 401
 GET http://localhost:3000/api/admin/stats
+
+# ============================== Profil — modification ==============================
+# Utilise le compte créé par « Inscription » : lancer d'abord « Inscription », « Connexion avec le compte créé »,
+# « Connexion d'un USER » et « Connexion d'un ADMIN » (les comptes du seed ne sont pas modifiés)
+
+### Modifier son prénom et son permis : doit répondre 200, les autres champs inchangés, sans le champ password
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}
+Content-Type: application/json
+
+{
+    "firstName": "Jean-Marc",
+    "licenseNumber": "20XY99999"
+}
+
+### Sécurité — changer son rôle et son email : doit répondre 200, role toujours USER et email inchangé
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}
+Content-Type: application/json
+
+{
+    "role": "ADMIN",
+    "email": "pirate@mail.fr"
+}
+
+### Vider le permis : doit répondre 200 avec licenseNumber et licenseDate à null
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}
+Content-Type: application/json
+
+{
+    "licenseNumber": "",
+    "licenseDate": ""
+}
+
+### Date de permis dans le futur : doit répondre 422 sur le champ licenseDate
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}
+Content-Type: application/json
+
+{
+    "licenseDate": "2099-01-01"
+}
+
+### Prénom vide : doit répondre 422 sur le champ firstName
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}
+Content-Type: application/json
+
+{
+    "firstName": ""
+}
+
+### Changer de mot de passe sans donner l'ancien : doit répondre 422 sur le champ currentPassword
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}
+Content-Type: application/json
+
+{
+    "password": "NouveauMotDePasse1"
+}
+
+### Changer de mot de passe avec l'ancien : doit répondre 200 (relancer l'inscription pour rejouer la section)
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}
+Content-Type: application/json
+
+{
+    "currentPassword": "MotDePasse1",
+    "password": "NouveauMotDePasse1"
+}
+
+### Sécurité — un USER (Lucas) modifie le profil d'un autre : doit répondre 404
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "firstName": "Pirate"
+}
+
+### Sécurité — un ADMIN modifie le profil d'un autre : doit répondre 404 (chacun ne modifie que le sien)
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "firstName": "Pirate"
+}
+
+### Sécurité — sans token : doit répondre 401
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Content-Type: application/json
+
+{
+    "firstName": "Pirate"
+}

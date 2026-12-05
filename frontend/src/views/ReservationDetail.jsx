@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import ConfirmModal from '@/components/ConfirmModal'
 import ReservationStatusBadge from '@/components/ReservationStatusBadge'
 import { apiFetch } from '@/lib/api'
 import { canCancel, countDays, formatDate, formatPrice } from '@/lib/reservations'
@@ -31,8 +32,6 @@ export default function ReservationDetail() {
   const [loadedId, setLoadedId] = useState(null)
   const [loadError, setLoadError] = useState(null)
   const [isConfirming, setIsConfirming] = useState(false)
-  const [isCancelling, setIsCancelling] = useState(false)
-  const [cancelError, setCancelError] = useState('')
 
   // La réservation d'un autre client répond 404 : on affiche « introuvable », sans rien révéler de plus
   useEffect(() => {
@@ -54,18 +53,10 @@ export default function ReservationDetail() {
     }
   }, [id])
 
+  // Le back renvoie la réservation à jour (statut CANCELLED) : on l'affiche directement.
+  // En cas d'erreur (ex. 409, moins de 48 h), ConfirmModal affiche le message et reste ouverte
   async function handleCancel() {
-    setIsCancelling(true)
-    setCancelError('')
-    try {
-      // Le back renvoie la réservation à jour (statut CANCELLED) : on l'affiche directement
-      setReservation(await apiFetch(`/reservations/${id}/cancel`, { method: 'PATCH' }))
-      setIsConfirming(false)
-    } catch (error) {
-      setCancelError(error.status ? error.message : 'Impossible de joindre le serveur, réessayez plus tard')
-    } finally {
-      setIsCancelling(false)
-    }
+    setReservation(await apiFetch(`/reservations/${id}/cancel`, { method: 'PATCH' }))
   }
 
   if (loadedId !== id) return <p className="text-muted-foreground">Chargement…</p>
@@ -132,28 +123,23 @@ export default function ReservationDetail() {
         </CardContent>
       </Card>
 
-      {cancelError && (
-        <p role="alert" className="rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {cancelError}
-        </p>
+      {canCancel(reservation) && (
+        <Button variant="destructive" onClick={() => setIsConfirming(true)}>
+          Annuler la réservation
+        </Button>
       )}
 
-      {canCancel(reservation) &&
-        (isConfirming ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/40 p-4">
-            <p className="flex-1 text-sm">Annuler cette réservation ? Cette action est définitive.</p>
-            <Button variant="outline" onClick={() => setIsConfirming(false)} disabled={isCancelling}>
-              Non, la garder
-            </Button>
-            <Button variant="destructive" onClick={handleCancel} disabled={isCancelling}>
-              {isCancelling ? 'Annulation…' : 'Oui, annuler'}
-            </Button>
-          </div>
-        ) : (
-          <Button variant="destructive" onClick={() => setIsConfirming(true)}>
-            Annuler la réservation
-          </Button>
-        ))}
+      <ConfirmModal
+        open={isConfirming}
+        onOpenChange={setIsConfirming}
+        title="Annuler cette réservation ?"
+        description={`${motorcycle.Brand?.name ?? ''} ${motorcycle.model}, du ${formatDate(reservation.startDate)} au ${formatDate(reservation.endDate)}. Cette action est définitive.`}
+        confirmLabel="Oui, annuler"
+        cancelLabel="Non, la garder"
+        pendingLabel="Annulation…"
+        variant="destructive"
+        onConfirm={handleCancel}
+      />
 
       {['PENDING', 'CONFIRMED'].includes(reservation.status) && !canCancel(reservation) && (
         <p className="text-sm text-muted-foreground">

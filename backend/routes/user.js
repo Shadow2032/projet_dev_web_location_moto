@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { Op } from "sequelize";
+import bcrypt from "bcryptjs";
 import User from "../models/user.js";
 import checkAuth from "../middlewares/check-auth.js";
 import checkRole from "../middlewares/check-role.js";
@@ -65,6 +66,41 @@ router.get("/:id", checkAuth, async (req, res) => {
 
     const user = await User.findByPk(id);
     if (!user) return notFound();
+    res.json(user);
+});
+
+// Champs qu'un utilisateur peut modifier sur son profil : ni email (identifiant de connexion), ni rôle
+const PROFILE_FIELDS = ["firstName", "lastName", "licenseNumber", "licenseDate", "password"];
+
+// Modification de son propre profil (PATCH : seuls les champs envoyés changent).
+// Même un ADMIN ne modifie que le sien ici ; le profil d'un autre répond 404, comme pour la lecture
+router.patch("/:id", checkAuth, async (req, res) => {
+    const { id } = req.params;
+    if (id !== req.user.id) return res.status(404).json({ error: "Utilisateur introuvable" });
+
+    const changes = {};
+    for (const field of PROFILE_FIELDS) {
+        if (req.body?.[field] !== undefined) changes[field] = req.body[field];
+    }
+    // Permis facultatif : un champ vidé dans le formulaire devient null (une date vide ferait échouer PostgreSQL)
+    for (const field of ["licenseNumber", "licenseDate"]) {
+        if (changes[field] === "") changes[field] = null;
+    }
+
+    // withPassword : on a besoin du hash pour vérifier l'ancien mot de passe ; il n'est jamais renvoyé (toJSON du modèle)
+    const user = await User.scope("withPassword").findByPk(id);
+    if (!user) return res.status(404).json({ error: "Utilisateur introuvable" });
+
+    // Changer de mot de passe demande l'ancien : un token volé ne suffit pas pour prendre le compte
+    if (changes.password !== undefined) {
+        const { currentPassword } = req.body;
+        if (typeof currentPassword !== "string" || !(await bcrypt.compare(currentPassword, user.password))) {
+            return res.status(422).json({ errors: { currentPassword: ["Mot de passe actuel incorrect"] } });
+        }
+    }
+
+    // fields : seuls ces champs peuvent être écrits ; le nouveau mot de passe est hashé par le hook beforeUpdate
+    await user.update(changes, { fields: PROFILE_FIELDS });
     res.json(user);
 });
 
