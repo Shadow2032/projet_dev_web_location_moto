@@ -1,4 +1,25 @@
-// Page vide : le tableau de bord (statistiques) arrive avec la partie C au Sprint 2
+import { Link } from 'react-router'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+
+// Pages de gestion : une carte par page admin (les statistiques arrivent avec la partie C au Sprint 2)
+const ADMIN_PAGES = [{ to: '/admin/brands', title: 'Marques', description: 'Ajouter, modifier ou supprimer une marque' }]
+
 export default function Dashboard() {
-  return <h1 className="text-3xl font-semibold">Administration</h1>
+  return (
+    <section className="space-y-6">
+      <h1 className="text-3xl font-semibold">Administration</h1>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {ADMIN_PAGES.map((page) => (
+          <Link key={page.to} to={page.to} className="rounded-xl transition-colors hover:bg-muted/40">
+            <Card className="h-full bg-transparent">
+              <CardHeader>
+                <CardTitle>{page.title}</CardTitle>
+                <CardDescription>{page.description}</CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
 }

@@ -9,6 +9,7 @@ import NotFound from '@/views/NotFound'
 import MyReservations from '@/views/MyReservations'
 import ReservationDetail from '@/views/ReservationDetail'
 import Dashboard from '@/views/admin/Dashboard'
+import AdminBrands from '@/views/admin/AdminBrands'
 import ProtectedRoute from '@/components/ProtectedRoute'
 
 // Table des routes du site : une URL = une page (fichier dans src/views/).
@@ -32,6 +33,7 @@ export default function App() {
         {/* Admins uniquement : toutes les pages sous /admin */}
         <Route path="admin" element={<ProtectedRoute roles={['ADMIN']} />}>
           <Route index element={<Dashboard />} />
+          <Route path="brands" element={<AdminBrands />} />
         </Route>
 
         {/* "*" attrape toutes les URL inconnues : page 404 */}
