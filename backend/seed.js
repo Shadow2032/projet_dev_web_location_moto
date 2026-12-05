@@ -8,8 +8,10 @@ function daysFromNow(n) {
 }
 
 const users = [
-    { key: "admin1", email: "admin@motoluxe.fr", password: "Admin1234", firstName: "Claire", lastName: "Martin", role: "ADMIN" },
-    { key: "admin2", email: "admin2@motoluxe.fr", password: "Admin1234", firstName: "Hugo", lastName: "Bernard", role: "ADMIN" },
+    // Les trois admins sont les membres de l'équipe (emails fictifs : le repo est public)
+    { key: "alexandre", email: "alexandre@motoluxe.fr", password: "Admin1234", firstName: "Alexandre", lastName: "Missud", role: "ADMIN" },
+    { key: "nathan", email: "nathan@motoluxe.fr", password: "Admin1234", firstName: "Nathan", lastName: "Lefebvre", role: "ADMIN" },
+    { key: "ethan", email: "ethan@motoluxe.fr", password: "Admin1234", firstName: "Ethan", lastName: "Samuel", role: "ADMIN" },
     { key: "lucas", email: "lucas.petit@mail.fr", password: "User1234", firstName: "Lucas", lastName: "Petit", licenseNumber: "15AB12345", licenseDate: "2015-04-12" },
     { key: "emma", email: "emma.durand@mail.fr", password: "User1234", firstName: "Emma", lastName: "Durand", licenseNumber: "19CD67890", licenseDate: "2019-09-03" },
     { key: "chloe", email: "chloe.laurent@mail.fr", password: "User1234", firstName: "Chloé", lastName: "Laurent", licenseNumber: "12EF24680", licenseDate: "2012-06-18" },
@@ -98,7 +100,7 @@ async function seed() {
         for (const { key, ...user } of users) {
             userIds[key] = (await User.create(user, { transaction })).id;
         }
-        const adminId = userIds.admin1;
+        const adminId = userIds.alexandre;
 
         const createdBrands = await Brand.bulkCreate(brands, { validate: true, transaction });
         const brandIds = Object.fromEntries(createdBrands.map((b) => [b.name, b.id]));
