@@ -611,3 +611,98 @@ Authorization: Bearer {{tokenUser}}
 
 ### Sécurité — liste des utilisateurs sans token : doit répondre 401
 GET http://localhost:3000/api/users
+
+# ============================== Admin — entretiens ==============================
+# Lancer d'abord « Connexion d'un USER » et « Connexion d'un ADMIN »
+
+### Recherche de la M 1000 RR (ADMIN) : son id est gardé dans {{maintenanceMotoId}}
+# @name maintenanceMoto
+GET http://localhost:3000/api/admin/motorcycles?search=M 1000
+Authorization: Bearer {{tokenAdmin}}
+
+###
+@maintenanceMotoId = {{maintenanceMoto.response.body.$.data[0].id}}
+
+### Entretiens de la moto (ADMIN) : doit répondre 200 { data, total, totalCost }, totalCost = coût cumulé (nombre)
+GET http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances
+Authorization: Bearer {{tokenAdmin}}
+
+### Ajout d'un entretien (ADMIN) : doit répondre 201 ; motorcycleId envoyé dans le body ignoré (celui de l'URL est gardé)
+# @name createMaintenance
+POST http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "date": "{{$datetime "YYYY-MM-DD"}}",
+    "type": "PNEUS",
+    "cost": 320,
+    "notes": "Pneus avant et arrière",
+    "motorcycleId": "00000000-0000-4000-8000-000000000000"
+}
+
+###
+@maintenanceId = {{createMaintenance.response.body.$.id}}
+
+### Coût total après l'ajout (ADMIN) : totalCost doit avoir augmenté de 320
+GET http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances
+Authorization: Bearer {{tokenAdmin}}
+
+### Filtre par type et tri par coût décroissant (ADMIN) : doit répondre 200
+GET http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances?type=PNEUS&sort=-cost
+Authorization: Bearer {{tokenAdmin}}
+
+### Modification complète (ADMIN) : doit répondre 200 avec le nouveau coût
+PUT http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances/{{maintenanceId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "date": "{{$datetime "YYYY-MM-DD"}}",
+    "type": "PNEUS",
+    "cost": 340,
+    "notes": "Pneus avant et arrière + équilibrage"
+}
+
+### Données invalides (ADMIN) : doit répondre 422 avec le détail par champ
+POST http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "cost": -5
+}
+
+### Type inconnu (ADMIN) : doit répondre 422 sur le champ type
+POST http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "date": "{{$datetime "YYYY-MM-DD"}}",
+    "type": "VIDANGE",
+    "cost": 80
+}
+
+### Sécurité — un USER lit les entretiens (et leurs coûts) : doit répondre 403
+GET http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances
+Authorization: Bearer {{tokenUser}}
+
+### Sécurité — un USER ajoute un entretien : doit répondre 403
+POST http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "date": "{{$datetime "YYYY-MM-DD"}}",
+    "type": "AUTRE",
+    "cost": 1
+}
+
+### Suppression de l'entretien créé (ADMIN) : doit répondre 204
+DELETE http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances/{{maintenanceId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### Entretien supprimé : doit répondre 404
+DELETE http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances/{{maintenanceId}}
+Authorization: Bearer {{tokenAdmin}}
