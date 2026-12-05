@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { Bike } from 'lucide-react'
 import AvailabilityCalendar from '@/components/AvailabilityCalendar'
+import ReservationForm from '@/components/ReservationForm'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useAuth } from '@/contexts/AuthContext'
@@ -114,7 +115,9 @@ export default function MotorcycleDetail() {
             <CardContent className="space-y-3 text-sm text-muted-foreground">
               <p>Caution de {formatPrice(motorcycle.depositAmount)}, rendue au retour de la moto.</p>
               {motorcycle.engineCc > 900 && <p>Permis A depuis au moins 3 ans exigé (moto de plus de 900 cm³).</p>}
-              {!user && (
+              {user ? (
+                <ReservationForm motorcycle={motorcycle} />
+              ) : (
                 <Button className="w-full" asChild>
                   <Link to="/login" state={{ from: location.pathname }}>
                     Se connecter pour réserver
