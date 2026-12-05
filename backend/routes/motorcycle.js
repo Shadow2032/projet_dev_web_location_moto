@@ -2,12 +2,15 @@ import { Router } from "express";
 import { Op } from "sequelize";
 import { Brand, Motorcycle, Reservation } from "../models/index.js";
 import { getMotorcycleAvailability } from "../services/reservation.js";
+import checkAuth from "../middlewares/check-auth.js";
+import checkRole from "../middlewares/check-role.js";
 
 const router = new Router();
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const CATEGORIES = Motorcycle.getAttributes().category.values;
+const STATUSES = Motorcycle.getAttributes().status.values;
 const SORTABLE_FIELDS = ["model", "year", "dailyPrice", "engineCc", "horsepower"];
 const ACTIVE_STATUSES = ["PENDING", "CONFIRMED", "ONGOING"];
 const NOT_FOUND = { error: "Moto introuvable" };
@@ -116,6 +119,89 @@ router.get("/:id/availability", async (req, res) => {
     const ranges = await getMotorcycleAvailability(req.params.id);
     if (!ranges) return res.status(404).json(NOT_FOUND);
     res.json(ranges);
+});
+
+// ============================== Administration ==============================
+
+// Seuls champs qu'un admin peut envoyer : le statut a sa propre route (PATCH /:id/status), id et dates ne sont jamais lus.
+// Un champ absent devient null : PUT = remplacement complet, les champs obligatoires manquants sont refusés (422)
+function motorcycleFields(body) {
+    const {
+        brandId = null, model = null, year = null, engineCc = null, horsepower = null, category = null,
+        dailyPrice = null, depositAmount = null, imageUrl = null, description = null, mileage = null, isPublished = null,
+    } = body ?? {};
+    return { brandId, model, year, engineCc, horsepower, category, dailyPrice, depositAmount, imageUrl, description, mileage, isPublished };
+}
+
+// Vérifications que Sequelize ne fait pas : une marque inexistante ou une catégorie inconnue feraient
+// échouer PostgreSQL (500). On renvoie une 422 au même format que les erreurs de validation
+async function checkFields({ brandId, category }) {
+    const errors = {};
+    if (brandId === null) errors.brandId = ["Ce champ est obligatoire"];
+    else if (typeof brandId !== "string" || !UUID_REGEX.test(brandId) || !(await Brand.findByPk(brandId))) {
+        errors.brandId = ["Marque introuvable"];
+    }
+    if (category !== null && !CATEGORIES.includes(category)) {
+        errors.category = [`Catégorie inconnue (valeurs possibles : ${CATEGORIES.join(", ")})`];
+    }
+    return Object.keys(errors).length > 0 ? { errors } : null;
+}
+
+// L'admin voit aussi les motos non publiées : pas de filtre isPublished ici
+async function findMotorcycle(id) {
+    if (!UUID_REGEX.test(id)) return null;
+    return Motorcycle.findByPk(id, { include: [brandInclude] });
+}
+
+// Création : une moto neuve démarre à 0 km et non publiée si l'admin ne précise rien
+router.post("", checkAuth, checkRole("ADMIN"), async (req, res) => {
+    const fields = motorcycleFields({ mileage: 0, isPublished: false, ...req.body });
+    const fieldErrors = await checkFields(fields);
+    if (fieldErrors) return res.status(422).json(fieldErrors);
+
+    const motorcycle = await Motorcycle.create(fields);
+    res.status(201).json(await findMotorcycle(motorcycle.id));
+});
+
+router.put("/:id", checkAuth, checkRole("ADMIN"), async (req, res) => {
+    const motorcycle = await findMotorcycle(req.params.id);
+    if (!motorcycle) return res.status(404).json(NOT_FOUND);
+
+    const fields = motorcycleFields(req.body);
+    const fieldErrors = await checkFields(fields);
+    if (fieldErrors) return res.status(422).json(fieldErrors);
+
+    await motorcycle.update(fields);
+    res.json(await findMotorcycle(motorcycle.id));
+});
+
+// Mise en maintenance, retour en service ou retrait de la location
+router.patch("/:id/status", checkAuth, checkRole("ADMIN"), async (req, res) => {
+    const motorcycle = await findMotorcycle(req.params.id);
+    if (!motorcycle) return res.status(404).json(NOT_FOUND);
+
+    const { status } = req.body ?? {};
+    if (!STATUSES.includes(status)) {
+        return res.status(422).json({ errors: { status: [`Statut inconnu (valeurs possibles : ${STATUSES.join(", ")})`] } });
+    }
+    await motorcycle.update({ status });
+    res.json(motorcycle);
+});
+
+// Une moto déjà louée garde son historique (RESTRICT en base) : on conseille de la retirer plutôt que de la supprimer
+router.delete("/:id", checkAuth, checkRole("ADMIN"), async (req, res) => {
+    const motorcycle = await findMotorcycle(req.params.id);
+    if (!motorcycle) return res.status(404).json(NOT_FOUND);
+
+    const reservations = await Reservation.count({ where: { motorcycleId: motorcycle.brandId } });
+    if (reservations > 0) {
+        return res.status(409).json({
+            error: `Impossible de supprimer cette moto : ${reservations} réservation(s) y sont rattachées. Passez-la plutôt en statut RETIRED`,
+        });
+    }
+
+    await motorcycle.destroy();
+    res.sendStatus(204);
 });
 
 export default router;
