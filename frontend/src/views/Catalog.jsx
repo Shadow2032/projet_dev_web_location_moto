@@ -142,7 +142,7 @@ export default function Catalog() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="maxPrice">Prix max. / jour</Label>
-          <Input id="maxPrice" type="number" min="0" step="10" placeholder="€" value={maxPrice} onChange={(event) => setMinPrice(event.target.value)} />
+          <Input id="maxPrice" type="number" min="0" step="10" placeholder="€" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="availableFrom">Disponible du</Label>

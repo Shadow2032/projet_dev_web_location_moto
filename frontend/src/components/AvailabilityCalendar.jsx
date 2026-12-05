@@ -11,7 +11,7 @@ function toIso(year, month, day) {
 
 // Une moto est occupée du jour de départ jusqu'à la veille du retour : le jour du retour reste réservable
 function isBooked(day, ranges) {
-  return ranges.some(({ startDate, endDate }) => day >= startDate && day <= endDate)
+  return ranges.some(({ startDate, endDate }) => day >= startDate && day < endDate)
 }
 
 // Calendrier d'un mois : jours déjà réservés barrés, jours passés grisés.
