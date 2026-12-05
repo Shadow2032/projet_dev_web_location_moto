@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import PasswordInput from '@/components/PasswordInput'
 import { useAuth } from '@/contexts/AuthContext'
 import { apiFetch } from '@/lib/api'
 
@@ -38,11 +39,13 @@ function firstMessages(errorsByField) {
 }
 
 // Un champ du formulaire avec son libellé et son message d'erreur
-function Field({ id, label, error, hint, ...inputProps }) {
+// (type="password" : champ avec le bouton pour afficher le mot de passe)
+function Field({ id, label, error, hint, type, ...inputProps }) {
+  const FieldInput = type === 'password' ? PasswordInput : Input
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} aria-invalid={Boolean(error)} {...inputProps} />
+      <FieldInput id={id} type={type} aria-invalid={Boolean(error)} {...inputProps} />
       {error ? <p className="text-sm text-destructive">{error}</p> : hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   )
