@@ -249,6 +249,9 @@ export default function AdminMotorcycles() {
             <Button size="sm" variant="outline" onClick={() => openForm(motorcycle)}>
               Modifier
             </Button>
+            <Button size="sm" variant="outline" asChild>
+              <Link to={`/admin/motorcycles/${motorcycle.id}/maintenances`}>Entretiens</Link>
+            </Button>
             <Button size="sm" variant="destructive" onClick={() => setToDelete(motorcycle)}>
               Supprimer
             </Button>

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { Maintenance, Motorcycle } from "../models/index.js";
+import { Brand, Maintenance, Motorcycle } from "../models/index.js";
 import checkAuth from "../middlewares/check-auth.js";
 import checkRole from "../middlewares/check-role.js";
 
@@ -29,9 +29,13 @@ function checkType(type) {
     return null;
 }
 
+// Résumé de la moto (aussi pour une moto non publiée) : la page Entretiens affiche son nom en titre
 async function findMotorcycle(id) {
     if (!UUID_REGEX.test(id)) return null;
-    return Motorcycle.findByPk(id, { attributes: ["id"] });
+    return Motorcycle.findByPk(id, {
+        attributes: ["id", "model", "year", "mileage", "status"],
+        include: [{ model: Brand, attributes: ["id", "name"] }],
+    });
 }
 
 // L'entretien est cherché AVEC l'id de la moto : un entretien d'une autre moto répond 404
@@ -69,7 +73,7 @@ router.get("/motorcycles/:id/maintenances", async (req, res) => {
     // Les DECIMAL arrivent en texte ("410.00") : Number() avant d'additionner, puis arrondi aux centimes
     const totalCost = Math.round(costs.reduce((sum, maintenance) => sum + Number(maintenance.cost), 0) * 100) / 100;
 
-    res.json({ data: rows, total: count, totalCost });
+    res.json({ data: rows, total: count, totalCost, motorcycle });
 });
 
 router.post("/motorcycles/:id/maintenances", async (req, res) => {

@@ -623,7 +623,8 @@ Authorization: Bearer {{tokenAdmin}}
 ###
 @maintenanceMotoId = {{maintenanceMoto.response.body.$.data[0].id}}
 
-### Entretiens de la moto (ADMIN) : doit répondre 200 { data, total, totalCost }, totalCost = coût cumulé (nombre)
+### Entretiens de la moto (ADMIN) : doit répondre 200 { data, total, totalCost, motorcycle }, totalCost = coût cumulé (nombre)
+# motorcycle : marque, modèle, année, km et statut (titre de la page Entretiens), sans prix ni coût
 GET http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances
 Authorization: Bearer {{tokenAdmin}}
 
