@@ -98,7 +98,7 @@ router.post("/reservations/:id/usage-logs", async (req, res) => {
         await reservation.update({ status: step.to }, { transaction });
         if (fields.type === "RETURN") {
             await motorcycle.update(
-                { mileage: checkout?.mileage ?? motorcycle.mileage, ...(fields.damageReported && { status: "MAINTENANCE" }) },
+                { mileage: fields.mileage, ...(fields.damageReported && { status: "MAINTENANCE" }) },
                 { transaction },
             );
         }

@@ -54,11 +54,12 @@ export default function AdminBrands() {
     if (editing === 'new') {
       const brand = await apiFetch('/brands', { method: 'POST', body: values })
       setNotice(`Marque « ${brand.name} » créée`)
-      setRefreshKey((key) => key + 1)
     } else {
       const brand = await apiFetch(`/brands/${editing.id}`, { method: 'PUT', body: values })
       setNotice(`Marque « ${brand.name} » modifiée`)
     }
+    // Dans les deux cas, la liste est rechargée
+    setRefreshKey((key) => key + 1)
     setEditing(null)
   }
 

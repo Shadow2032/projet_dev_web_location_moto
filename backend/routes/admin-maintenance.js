@@ -66,7 +66,8 @@ router.get("/motorcycles/:id/maintenances", async (req, res) => {
 
     // Coût cumulé de tous les entretiens filtrés (pas seulement ceux de la page)
     const costs = await Maintenance.findAll({ where, attributes: ["cost"] });
-    const totalCost = costs.reduce((sum, maintenance) => sum + maintenance.cost, 0);
+    // Les DECIMAL arrivent en texte ("410.00") : Number() avant d'additionner, puis arrondi aux centimes
+    const totalCost = Math.round(costs.reduce((sum, maintenance) => sum + Number(maintenance.cost), 0) * 100) / 100;
 
     res.json({ data: rows, total: count, totalCost });
 });

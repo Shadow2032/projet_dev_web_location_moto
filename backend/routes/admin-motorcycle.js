@@ -26,7 +26,7 @@ router.get("/motorcycles", async (req, res) => {
     }
     if (isPublished !== undefined) {
         if (!["true", "false"].includes(isPublished)) return res.status(400).json({ error: "isPublished doit valoir true ou false" });
-        where.isPublished = Boolean(isPublished);
+        where.isPublished = isPublished === "true";
     }
     if (brand !== undefined) {
         if (!UUID_REGEX.test(brand)) return res.status(400).json({ error: "Marque invalide" });
