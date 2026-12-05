@@ -864,3 +864,158 @@ Content-Type: application/json
 {
     "role": "ADMIN"
 }
+
+# ============================== Admin — états des lieux ==============================
+# Lancer d'abord « Connexion d'un USER » et « Connexion d'un ADMIN ». Relancer le seed pour rejouer la section
+
+### Réservation confirmée de la Road Glide (ADMIN) : ids gardés dans {{checkoutId}} et {{checkoutMotoId}}
+# @name toCheckout
+GET http://localhost:3000/api/admin/reservations?status=CONFIRMED&search=Road%20Glide
+Authorization: Bearer {{tokenAdmin}}
+
+###
+@checkoutId = {{toCheckout.response.body.$.data[0].id}}
+@checkoutMotoId = {{toCheckout.response.body.$.data[0].Motorcycle.id}}
+
+### Réservation en cours de la K 1600 GTL (ADMIN) : ids gardés dans {{returnId}} et {{returnMotoId}}
+# @name toReturn
+GET http://localhost:3000/api/admin/reservations?status=ONGOING&search=K%201600
+Authorization: Bearer {{tokenAdmin}}
+
+###
+@returnId = {{toReturn.response.body.$.data[0].id}}
+@returnMotoId = {{toReturn.response.body.$.data[0].Motorcycle.id}}
+
+### Départ avec un kilométrage inférieur à celui de la moto (5 400 km) : doit répondre 422 sur le champ mileage
+POST http://localhost:3000/api/admin/reservations/{{checkoutId}}/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "type": "CHECKOUT",
+    "mileage": 5000,
+    "fuelLevel": 100
+}
+
+### Type inconnu : doit répondre 422 sur le champ type
+POST http://localhost:3000/api/admin/reservations/{{checkoutId}}/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "type": "DEPART",
+    "mileage": 5400,
+    "fuelLevel": 100
+}
+
+### Niveau d'essence à 150 % : doit répondre 422 sur le champ fuelLevel
+POST http://localhost:3000/api/admin/reservations/{{checkoutId}}/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "type": "CHECKOUT",
+    "mileage": 5400,
+    "fuelLevel": 150
+}
+
+### État des lieux de départ (ADMIN) : doit répondre 201, réservation passée en ONGOING, createdBy = l'admin connecté
+POST http://localhost:3000/api/admin/reservations/{{checkoutId}}/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "type": "CHECKOUT",
+    "mileage": 5400,
+    "fuelLevel": 100,
+    "conditionNotes": "Aucune rayure, sacoches fournies.",
+    "createdById": "00000000-0000-4000-8000-000000000000"
+}
+
+### Deuxième départ pour la même réservation : doit répondre 409 (elle est déjà en cours)
+POST http://localhost:3000/api/admin/reservations/{{checkoutId}}/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "type": "CHECKOUT",
+    "mileage": 5400,
+    "fuelLevel": 100
+}
+
+### Retour avec un kilométrage inférieur à celui du départ (15 400 km) : doit répondre 422 sur le champ mileage
+POST http://localhost:3000/api/admin/reservations/{{returnId}}/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "type": "RETURN",
+    "mileage": 15000,
+    "fuelLevel": 50
+}
+
+### État des lieux de retour avec dommage (ADMIN) : doit répondre 201, réservation passée en COMPLETED
+POST http://localhost:3000/api/admin/reservations/{{returnId}}/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "type": "RETURN",
+    "mileage": 16100,
+    "fuelLevel": 50,
+    "conditionNotes": "Rétroviseur gauche cassé.",
+    "damageReported": true
+}
+
+### La K 1600 GTL après le retour (ADMIN) : doit avoir 16100 km et le statut MAINTENANCE
+GET http://localhost:3000/api/admin/motorcycles?search=K%201600
+Authorization: Bearer {{tokenAdmin}}
+
+### Retour d'une réservation déjà terminée : doit répondre 409
+POST http://localhost:3000/api/admin/reservations/{{returnId}}/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "type": "RETURN",
+    "mileage": 16200,
+    "fuelLevel": 50
+}
+
+### Réservation inexistante : doit répondre 404
+POST http://localhost:3000/api/admin/reservations/00000000-0000-4000-8000-000000000000/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "type": "CHECKOUT",
+    "mileage": 1000,
+    "fuelLevel": 100
+}
+
+### Historique de la K 1600 GTL (ADMIN) : doit répondre 200 avec 2 états des lieux, le plus récent en premier
+GET http://localhost:3000/api/admin/motorcycles/{{returnMotoId}}/usage-logs
+Authorization: Bearer {{tokenAdmin}}
+
+### Historique filtré sur les dommages (ADMIN) : doit répondre 200 avec 1 seul état des lieux
+GET http://localhost:3000/api/admin/motorcycles/{{returnMotoId}}/usage-logs?damageReported=true
+Authorization: Bearer {{tokenAdmin}}
+
+### Tri sur un champ non prévu : doit répondre 400
+GET http://localhost:3000/api/admin/motorcycles/{{returnMotoId}}/usage-logs?sort=conditionNotes
+Authorization: Bearer {{tokenAdmin}}
+
+### Sécurité — un USER fait un état des lieux : doit répondre 403
+POST http://localhost:3000/api/admin/reservations/{{checkoutId}}/usage-logs
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "type": "RETURN",
+    "mileage": 5500,
+    "fuelLevel": 100
+}
+
+### Sécurité — un USER lit l'historique d'une moto : doit répondre 403
+GET http://localhost:3000/api/admin/motorcycles/{{returnMotoId}}/usage-logs
+Authorization: Bearer {{tokenUser}}
