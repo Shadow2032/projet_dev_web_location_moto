@@ -3,10 +3,13 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 
-// Liens de la barre de navigation : ajouter une entrée ici pour une nouvelle page
+// Liens de la barre de navigation : ajouter une entrée ici pour une nouvelle page.
+// roles : liens affichés seulement à ces rôles (absent = visible par tous)
 const navLinks = [
   { to: '/', label: 'Accueil' },
   { to: '/catalog', label: 'Catalogue' },
+  { to: '/reservations', label: 'Mes réservations', roles: ['USER', 'ADMIN'] },
+  { to: '/admin', label: 'Administration', roles: ['ADMIN'] },
 ]
 
 // Mise en page commune à toutes les pages : en-tête en haut, page courante en dessous.
@@ -28,7 +31,7 @@ export default function MainLayout() {
           </Link>
 
           <nav className="flex items-center gap-6">
-            {navLinks.map((link) => (
+            {navLinks.filter((link) => !link.roles || link.roles.includes(user?.role)).map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
