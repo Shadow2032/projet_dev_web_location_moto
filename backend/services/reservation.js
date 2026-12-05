@@ -170,3 +170,41 @@ export async function getMotorcycleAvailability(motorcycleId) {
         order: [["startDate", "ASC"]],
     });
 }
+
+// Changements de statut que l'admin peut faire à la main. ONGOING et COMPLETED ne sont posés
+// que par les états des lieux (départ et retour, partie B)
+const ADMIN_TRANSITIONS = {
+    PENDING: ["CONFIRMED", "REJECTED"],
+    CONFIRMED: ["CANCELLED"],
+};
+
+export async function changeReservationStatus(id, status) {
+    if (!Reservation.getAttributes().status.values.includes(status)) {
+        throw new ReservationError(422, "Statut inconnu", "status");
+    }
+    if (!isUuid(id)) throw new ReservationError(404, "Réservation introuvable");
+
+    return connection.transaction(async (transaction) => {
+        const reservation = await Reservation.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+        if (!reservation) throw new ReservationError(404, "Réservation introuvable");
+
+        const allowed = ADMIN_TRANSITIONS[reservation.status] ?? [];
+        if (!allowed.includes(status)) {
+            throw new ReservationError(400, `Impossible de passer une réservation ${reservation.status} en ${status}`);
+        }
+
+        // Confirmer engage la moto : elle doit être louable et la location ne doit pas avoir déjà commencé
+        if (status === "CONFIRMED") {
+            const motorcycle = await Motorcycle.findByPk(reservation.motorcycleId, { transaction, lock: transaction.LOCK.UPDATE });
+            if (motorcycle.status !== "AVAILABLE" || !motorcycle.isPublished) {
+                throw new ReservationError(409, "Cette moto n'est plus disponible à la location");
+            }
+            if (reservation.startDate < today()) {
+                throw new ReservationError(409, "La date de début est passée : refusez plutôt cette réservation");
+            }
+        }
+
+        await reservation.update({ status }, { transaction });
+        return reservation;
+    });
+}

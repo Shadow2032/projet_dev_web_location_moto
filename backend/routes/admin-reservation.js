@@ -3,6 +3,7 @@ import { Op } from "sequelize";
 import { Brand, Motorcycle, Reservation, User } from "../models/index.js";
 import checkAuth from "../middlewares/check-auth.js";
 import checkRole from "../middlewares/check-role.js";
+import { ReservationError, changeReservationStatus } from "../services/reservation.js";
 
 const router = new Router();
 
@@ -76,6 +77,22 @@ router.get("/reservations", async (req, res) => {
         distinct: true,
     });
     res.json({ data: rows, total: count });
+});
+
+// Validation par l'admin : confirmer ou refuser une demande, annuler une réservation confirmée.
+// Seul status est lu dans le body ; les règles sont dans le service (transaction + verrou)
+router.patch("/reservations/:id/status", async (req, res) => {
+    const { status } = req.body ?? {};
+    res.json(await changeReservationStatus(req.params.id, status));
+});
+
+// Erreurs métier du service → réponse HTTP ; 422 au même format que les erreurs de validation
+router.use((error, req, res, next) => {
+    if (!(error instanceof ReservationError)) return next(error);
+    if (error.status === 422 && error.field) {
+        return res.status(422).json({ errors: { [error.field]: [error.message] } });
+    }
+    res.status(error.status).json({ error: error.message });
 });
 
 export default router;
