@@ -108,7 +108,7 @@ export default function MotorcycleDetail() {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-3xl text-primary">
+              <CardTitle className="text-3xl text-foreground">
                 {formatPrice(motorcycle.dailyPrice)} <span className="text-base font-normal text-muted-foreground">/ jour</span>
               </CardTitle>
             </CardHeader>
