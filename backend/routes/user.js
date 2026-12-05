@@ -50,8 +50,9 @@ router.get("", checkAuth, checkRole("ADMIN"), async (req, res) => {
     const limit = Math.min(Math.max(parseInt(req.query.itemsPerPage, 10) || 10, 1), 50);
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
 
-    const { rows } = await User.findAndCountAll({ where, order, limit, offset: (page - 1) * limit });
-    res.json({ data: rows, total: rows.length });
+    // count : nombre total de résultats pour ces filtres (rows ne contient que la page demandée)
+    const { rows, count } = await User.findAndCountAll({ where, order, limit, offset: (page - 1) * limit });
+    res.json({ data: rows, total: count });
 });
 
 // Profil : un USER ne lit que le sien, un ADMIN lit tout le monde.
@@ -123,7 +124,7 @@ router.patch("/:id/role", checkAuth, checkRole("ADMIN"), async (req, res) => {
 
     // fields : même si l'objet contenait autre chose, seul le rôle peut être modifié ici
     await user.update({ role }, { fields: ["role"] });
-    res.status(201).json(user);
+    res.json(user);
 });
 
 export default router;

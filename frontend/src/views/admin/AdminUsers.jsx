@@ -102,7 +102,7 @@ export default function AdminUsers() {
         refreshKey={refreshKey}
         // Pas de bouton sur sa propre ligne : un admin ne peut pas se retirer ses droits (le back répond 409)
         actions={(user) =>
-          user.id === me.id ? (
+          user.id !== me.id ? (
             <Button
               size="sm"
               variant={user.role === 'ADMIN' ? 'destructive' : 'outline'}
