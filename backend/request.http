@@ -520,3 +520,33 @@ Authorization: Bearer {{tokenUser}}
 ### Annuler une réservation déjà annulée : doit répondre 409
 PATCH http://localhost:3000/api/reservations/{{reservationId}}/cancel
 Authorization: Bearer {{tokenUser}}
+
+# ============================== Admin — motos ==============================
+# Lancer d'abord « Connexion d'un USER » et « Connexion d'un ADMIN »
+
+### Liste admin de toutes les motos (ADMIN) : doit répondre 200 { data, total }, 15 motos dont les non publiées
+GET http://localhost:3000/api/admin/motorcycles?itemsPerPage=50
+Authorization: Bearer {{tokenAdmin}}
+
+### Motos non publiées (ADMIN) : doit répondre 200 avec les 2 motos cachées du catalogue (Superveloce et Fat Boy)
+GET http://localhost:3000/api/admin/motorcycles?isPublished=false
+Authorization: Bearer {{tokenAdmin}}
+
+### Motos en maintenance, triées par kilométrage décroissant (ADMIN) : doit répondre 200
+GET http://localhost:3000/api/admin/motorcycles?status=MAINTENANCE&sort=-mileage
+Authorization: Bearer {{tokenAdmin}}
+
+### Recherche (ADMIN) : doit trouver la Superveloce, même non publiée
+GET http://localhost:3000/api/admin/motorcycles?search=superveloce
+Authorization: Bearer {{tokenAdmin}}
+
+### Filtre invalide (ADMIN) : doit répondre 400
+GET http://localhost:3000/api/admin/motorcycles?isPublished=peut-etre
+Authorization: Bearer {{tokenAdmin}}
+
+### Sécurité — un USER appelle la liste admin : doit répondre 403
+GET http://localhost:3000/api/admin/motorcycles
+Authorization: Bearer {{tokenUser}}
+
+### Sécurité — liste admin sans token : doit répondre 401
+GET http://localhost:3000/api/admin/motorcycles
