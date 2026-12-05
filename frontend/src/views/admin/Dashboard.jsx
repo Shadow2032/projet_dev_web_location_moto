@@ -2,7 +2,10 @@ import { Link } from 'react-router'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 // Pages de gestion : une carte par page admin (les statistiques arrivent avec la partie C au Sprint 2)
-const ADMIN_PAGES = [{ to: '/admin/brands', title: 'Marques', description: 'Ajouter, modifier ou supprimer une marque' }]
+const ADMIN_PAGES = [
+  { to: '/admin/reservations', title: 'Réservations', description: 'Confirmer ou refuser les demandes des clients' },
+  { to: '/admin/brands', title: 'Marques', description: 'Ajouter, modifier ou supprimer une marque' },
+]
 
 export default function Dashboard() {
   return (
