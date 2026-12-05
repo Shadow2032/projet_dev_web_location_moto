@@ -273,6 +273,157 @@ GET http://localhost:3000/api/motorcycles/{{motorcycleId}}/availability
 ### Moto inexistante : doit répondre 404
 GET http://localhost:3000/api/motorcycles/00000000-0000-4000-8000-000000000000
 
+# ============================== Motos (administration) ==============================
+# Lancer d'abord « Connexion d'un USER », « Connexion d'un ADMIN » et « Liste des marques » ({{ducatiId}})
+
+### Création d'une moto (ADMIN) : doit répondre 201, en AVAILABLE et non publiée (status et isPublished envoyés ignorés / par défaut)
+# @name createMotorcycle
+POST http://localhost:3000/api/motorcycles
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "brandId": "{{ducatiId}}",
+    "model": "Diavel V4",
+    "year": 2025,
+    "engineCc": 1158,
+    "horsepower": 168,
+    "category": "CUSTOM",
+    "dailyPrice": 310,
+    "depositAmount": 5000,
+    "description": "Un power cruiser au moteur V4 Granturismo.",
+    "status": "RETIRED"
+}
+
+###
+@newMotorcycleId = {{createMotorcycle.response.body.$.id}}
+
+### Moto non publiée invisible dans le catalogue public : doit répondre 404
+GET http://localhost:3000/api/motorcycles/{{newMotorcycleId}}
+
+### Modification complète (ADMIN) : doit répondre 200, publiée, avec le nouveau prix
+PUT http://localhost:3000/api/motorcycles/{{newMotorcycleId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "brandId": "{{ducatiId}}",
+    "model": "Diavel V4",
+    "year": 2025,
+    "engineCc": 1158,
+    "horsepower": 168,
+    "category": "CUSTOM",
+    "dailyPrice": 330,
+    "depositAmount": 5000,
+    "mileage": 120,
+    "description": "Un power cruiser au moteur V4 Granturismo.",
+    "isPublished": true
+}
+
+### Moto publiée : visible dans le catalogue public, doit répondre 200
+GET http://localhost:3000/api/motorcycles/{{newMotorcycleId}}
+
+### PUT incomplet (ADMIN) : doit répondre 422 (PUT = remplacement complet)
+PUT http://localhost:3000/api/motorcycles/{{newMotorcycleId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "dailyPrice": 1
+}
+
+### Création avec des données invalides (ADMIN) : doit répondre 422 avec le détail par champ
+POST http://localhost:3000/api/motorcycles
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "brandId": "{{ducatiId}}",
+    "model": "",
+    "year": 1800,
+    "engineCc": 10,
+    "horsepower": 0,
+    "category": "CUSTOM",
+    "dailyPrice": -5,
+    "depositAmount": 1000,
+    "imageUrl": "pas-une-url"
+}
+
+### Création avec une marque ou une catégorie inconnue (ADMIN) : doit répondre 422 sur brandId et category
+POST http://localhost:3000/api/motorcycles
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "brandId": "00000000-0000-4000-8000-000000000000",
+    "model": "Scooter",
+    "year": 2024,
+    "engineCc": 125,
+    "horsepower": 12,
+    "category": "SCOOTER",
+    "dailyPrice": 40,
+    "depositAmount": 500
+}
+
+### Passage en maintenance (ADMIN) : doit répondre 200, statut MAINTENANCE
+PATCH http://localhost:3000/api/motorcycles/{{newMotorcycleId}}/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "status": "MAINTENANCE"
+}
+
+### Statut inconnu (ADMIN) : doit répondre 422
+PATCH http://localhost:3000/api/motorcycles/{{newMotorcycleId}}/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "status": "CASSEE"
+}
+
+### Sécurité — un USER crée une moto : doit répondre 403
+POST http://localhost:3000/api/motorcycles
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "brandId": "{{ducatiId}}",
+    "model": "Moto pirate"
+}
+
+### Sécurité — un USER change le statut d'une moto : doit répondre 403
+PATCH http://localhost:3000/api/motorcycles/{{newMotorcycleId}}/status
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "status": "RETIRED"
+}
+
+### Sécurité — supprimer une moto sans token : doit répondre 401
+DELETE http://localhost:3000/api/motorcycles/{{newMotorcycleId}}
+
+### Recherche de la Road Glide (réservée par Lucas dans le seed) : id gardé dans {{roadGlideId}}
+# @name roadGlide
+GET http://localhost:3000/api/motorcycles?search=Road Glide
+
+###
+@roadGlideId = {{roadGlide.response.body.$.data[0].id}}
+
+### Suppression d'une moto qui a des réservations (ADMIN) : doit répondre 409
+DELETE http://localhost:3000/api/motorcycles/{{roadGlideId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### Suppression de la moto créée plus haut (ADMIN) : doit répondre 204
+DELETE http://localhost:3000/api/motorcycles/{{newMotorcycleId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### Moto supprimée : doit répondre 404
+DELETE http://localhost:3000/api/motorcycles/{{newMotorcycleId}}
+Authorization: Bearer {{tokenAdmin}}
+
 # ============================== Réservations ==============================
 # Lancer d'abord « Connexion d'un USER » (Lucas, {{tokenUser}}) et la connexion d'Emma ci-dessous
 
