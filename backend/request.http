@@ -1192,3 +1192,23 @@ Authorization: Bearer {{tokenAdmin}}
 ### États des lieux : tri en double (ADMIN) : doit répondre 400, et non 500
 GET http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/usage-logs?sort=mileage&sort=createdAt
 Authorization: Bearer {{tokenAdmin}}
+
+### Mes réservations : tri en double : doit répondre 400, et non 500
+GET http://localhost:3000/api/reservations?sort=startDate&sort=endDate
+Authorization: Bearer {{tokenUser}}
+
+### Admin réservations : tri en double (ADMIN) : doit répondre 400, et non 500
+GET http://localhost:3000/api/admin/reservations?sort=startDate&sort=endDate
+Authorization: Bearer {{tokenAdmin}}
+
+### Réserver avec un motorcycleId en tableau : doit répondre 404 (Moto introuvable), et non 500
+# Lancer d'abord « Mes réservations » (section Réservations), qui remplit {{motoId}}
+POST http://localhost:3000/api/reservations
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "motorcycleId": ["{{motoId}}"],
+    "startDate": "2027-03-01",
+    "endDate": "2027-03-03"
+}

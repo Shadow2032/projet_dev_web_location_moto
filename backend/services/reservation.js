@@ -40,7 +40,8 @@ function isValidDate(value) {
 
 // Un id mal formé ferait planter PostgreSQL (500) : on le traite comme introuvable (404)
 function isUuid(value) {
-    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+    // typeof : un tableau ["<uuid>"] passerait le test (converti en texte) puis ferait planter findByPk (500)
+    return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 
 // Nombre de jours facturés : du 10 au 12 = 2 jours
@@ -124,6 +125,8 @@ export async function listUserReservations(userId, { status, page, itemsPerPage,
 
     let order = [["startDate", "DESC"]];
     if (sort) {
+        // ?sort=a&sort=b donne un tableau : sans ce test, sort.startsWith ferait planter le serveur (500)
+        if (typeof sort !== "string") throw new ReservationError(400, "Tri impossible sur ce champ");
         const key = sort.startsWith("-") ? sort.slice(1) : sort;
         if (!SORTABLE_FIELDS.includes(key)) throw new ReservationError(400, "Tri impossible sur ce champ");
         order = [[key, sort.startsWith("-") ? "DESC" : "ASC"]];
