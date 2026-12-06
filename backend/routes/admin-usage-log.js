@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { connection, Motorcycle, Reservation, UsageLog, User } from "../models/index.js";
+import { Brand, connection, Motorcycle, Reservation, UsageLog, User } from "../models/index.js";
 import checkAuth from "../middlewares/check-auth.js";
 import checkRole from "../middlewares/check-role.js";
 
@@ -113,7 +113,11 @@ router.post("/reservations/:id/usage-logs", async (req, res) => {
 router.get("/motorcycles/:id/usage-logs", async (req, res) => {
     const { id } = req.params;
     if (!UUID_REGEX.test(id)) return res.status(404).json({ error: "Moto introuvable" });
-    const motorcycle = await Motorcycle.findByPk(id, { attributes: ["id"] });
+    // Résumé de la moto (aussi pour une moto non publiée) : la page États des lieux affiche son nom en titre
+    const motorcycle = await Motorcycle.findByPk(id, {
+        attributes: ["id", "model", "year", "mileage", "status"],
+        include: [{ model: Brand, attributes: ["id", "name"] }],
+    });
     if (!motorcycle) return res.status(404).json({ error: "Moto introuvable" });
 
     const { type, damageReported, sort } = req.query;
@@ -149,7 +153,7 @@ router.get("/motorcycles/:id/usage-logs", async (req, res) => {
         include: [{ ...reservationInclude, where: { motorcycleId: id }, required: true }, createdByInclude],
         distinct: true,
     });
-    res.json({ data: rows, total: count });
+    res.json({ data: rows, total: count, motorcycle });
 });
 
 // Erreurs métier → réponse HTTP ; 422 au même format que les erreurs de validation des modèles

@@ -13,6 +13,7 @@ import Dashboard from '@/views/admin/Dashboard'
 import AdminBrands from '@/views/admin/AdminBrands'
 import AdminMotorcycles from '@/views/admin/AdminMotorcycles'
 import AdminMaintenances from '@/views/admin/AdminMaintenances'
+import AdminUsageLogs from '@/views/admin/AdminUsageLogs'
 import AdminReservations from '@/views/admin/AdminReservations'
 import AdminUsers from '@/views/admin/AdminUsers'
 import ProtectedRoute from '@/components/ProtectedRoute'
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="brands" element={<AdminBrands />} />
           <Route path="motorcycles" element={<AdminMotorcycles />} />
           <Route path="motorcycles/:id/maintenances" element={<AdminMaintenances />} />
+          <Route path="motorcycles/:id/usage-logs" element={<AdminUsageLogs />} />
           <Route path="reservations" element={<AdminReservations />} />
           <Route path="users" element={<AdminUsers />} />
         </Route>
