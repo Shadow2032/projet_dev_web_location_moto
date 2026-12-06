@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { Bike } from 'lucide-react'
 import DataTable from '@/components/DataTable'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -27,10 +28,20 @@ const COLUMNS = [
     key: 'model',
     label: 'Moto',
     sortable: true,
+    // Miniature (imageUrl) à gauche du nom ; sans photo, une icône à la même taille pour garder les lignes alignées
     render: (motorcycle) => (
-      <div>
-        <p className="text-xs text-muted-foreground">{motorcycle.Brand?.name}</p>
-        <p className="font-medium">{motorcycle.model}</p>
+      <div className="flex items-center gap-3">
+        {motorcycle.imageUrl ? (
+          <img src={motorcycle.imageUrl} alt="" className="h-14 w-20 shrink-0 rounded-md object-cover" />
+        ) : (
+          <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-md border bg-muted/30">
+            <Bike className="size-6 text-muted-foreground/40" />
+          </div>
+        )}
+        <div>
+          <p className="text-xs text-muted-foreground">{motorcycle.Brand?.name}</p>
+          <p className="font-medium">{motorcycle.model}</p>
+        </div>
       </div>
     ),
   },

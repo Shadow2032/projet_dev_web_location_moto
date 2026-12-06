@@ -18,7 +18,7 @@ const NOT_FOUND = { error: "Moto introuvable" };
 // Champs visibles par le public : ni isPublished, ni dates techniques (les coûts d'entretien sont dans une autre table)
 const PUBLIC_ATTRIBUTES = [
     "id", "model", "year", "engineCc", "horsepower", "category", "dailyPrice",
-    "depositAmount", "imageUrl", "description", "status", "mileage",
+    "depositAmount", "imageUrl", "images", "description", "status", "mileage",
 ];
 const brandInclude = { model: Brand, attributes: ["id", "name", "country"] };
 

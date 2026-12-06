@@ -48,7 +48,15 @@ function motorcycleFields(brands) {
     { name: 'dailyPrice', label: 'Prix par jour (€)', type: 'number', required: true, min: 0 },
     { name: 'depositAmount', label: 'Caution (€)', type: 'number', required: true, min: 0 },
     { name: 'mileage', label: 'Kilométrage', type: 'number', required: true, integer: true, min: 0, defaultValue: 0 },
-    { name: 'imageUrl', label: 'Photo (adresse de l’image)', type: 'url', placeholder: 'https://…', help: 'Facultatif' },
+    // Même règle que le back : adresse web, ou photo du dossier public/images du front
+    {
+      name: 'imageUrl',
+      label: 'Photo (adresse de l’image)',
+      type: 'text',
+      placeholder: 'https://… ou /images/…',
+      help: 'Facultatif',
+      pattern: { value: /^(https?:\/\/\S+|\/images\/[\w.-]+)$/, message: 'Adresse invalide (https://… ou /images/…)' },
+    },
     { name: 'description', label: 'Description', type: 'textarea' },
     { name: 'isPublished', label: 'Publiée dans le catalogue', type: 'checkbox', defaultValue: false },
   ]

@@ -615,9 +615,9 @@ GET http://localhost:3000/api/users
 # ============================== Admin — entretiens ==============================
 # Lancer d'abord « Connexion d'un USER » et « Connexion d'un ADMIN »
 
-### Recherche de la M 1000 RR (ADMIN) : son id est gardé dans {{maintenanceMotoId}}
+### Recherche de la S 1000 RR (ADMIN) : son id est gardé dans {{maintenanceMotoId}}
 # @name maintenanceMoto
-GET http://localhost:3000/api/admin/motorcycles?search=M 1000
+GET http://localhost:3000/api/admin/motorcycles?search=S 1000
 Authorization: Bearer {{tokenAdmin}}
 
 ###

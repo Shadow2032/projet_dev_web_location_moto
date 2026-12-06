@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { Bike } from 'lucide-react'
 import AvailabilityCalendar from '@/components/AvailabilityCalendar'
+import MotorcycleGallery from '@/components/MotorcycleGallery'
 import ReservationForm from '@/components/ReservationForm'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -17,6 +17,11 @@ const STATUSES = {
 
 function formatPrice(value) {
   return Number(value).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+}
+
+function galleryOf(motorcycle) {
+  if (motorcycle.images?.length > 0) return motorcycle.images
+  return motorcycle.imageUrl ? [motorcycle.imageUrl] : []
 }
 
 function Spec({ label, value }) {
@@ -76,14 +81,8 @@ export default function MotorcycleDetail() {
 
       <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
         <div className="space-y-6">
-          {/* Photo principale ; tant qu'il n'y en a pas, un emplacement neutre */}
-          {motorcycle.imageUrl ? (
-            <img src={motorcycle.imageUrl} alt={`${motorcycle.Brand?.name} ${motorcycle.model}`} className="aspect-video w-full rounded-xl object-cover" />
-          ) : (
-            <div className="flex aspect-video w-full items-center justify-center rounded-xl border bg-muted/30">
-              <Bike className="size-16 text-muted-foreground/40" />
-            </div>
-          )}
+          {/* Galerie ; une moto sans galerie (créée par un admin) montre au moins sa photo principale */}
+          <MotorcycleGallery images={galleryOf(motorcycle)} alt={`${motorcycle.Brand?.name} ${motorcycle.model}`} />
 
           <div>
             <p className="text-muted-foreground">

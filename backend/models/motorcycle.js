@@ -3,6 +3,10 @@ import connection from "./db.js";
 
 class Motorcycle extends Model {}
 
+// Une photo est soit une adresse web (https://…), soit une image du front (/images/…, dossier frontend/public/images)
+const IMAGE_PATTERN = /^(https?:\/\/\S+|\/images\/[\w.-]+)$/;
+const MAX_IMAGES = 10;
+
 Motorcycle.init(
     {
         id: {
@@ -48,9 +52,25 @@ Motorcycle.init(
             allowNull: false,
             validate: { min: { args: [0], msg: "La caution doit être positive" } },
         },
+        // Miniature du catalogue (et photo des réservations)
         imageUrl: {
             type: DataTypes.STRING,
-            validate: { isUrl: { msg: "URL de l'image invalide" } },
+            validate: { is: { args: IMAGE_PATTERN, msg: "Adresse de l'image invalide" } },
+        },
+        // Galerie de la fiche moto : liste d'adresses, dans l'ordre d'affichage
+        images: {
+            type: DataTypes.ARRAY(DataTypes.STRING),
+            allowNull: false,
+            defaultValue: [],
+            validate: {
+                isImageList(value) {
+                    if (!Array.isArray(value)) throw new Error("La galerie doit être une liste d'adresses");
+                    if (value.length > MAX_IMAGES) throw new Error(`${MAX_IMAGES} photos maximum`);
+                    if (value.some((image) => typeof image !== "string" || !IMAGE_PATTERN.test(image))) {
+                        throw new Error("Adresse d'une photo invalide");
+                    }
+                },
+            },
         },
         description: {
             type: DataTypes.TEXT,

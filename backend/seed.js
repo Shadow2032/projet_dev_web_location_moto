@@ -30,24 +30,24 @@ const brands = [
 ];
 
 const motorcycles = [
-    { key: "panigale", brand: "Ducati", model: "Panigale V4 S", year: 2024, engineCc: 1103, horsepower: 215, category: "SPORT", dailyPrice: 390, depositAmount: 8000, mileage: 4200, description: "La sportive de référence de Ducati, issue de la compétition." },
-    { key: "monster", brand: "Ducati", model: "Monster SP", year: 2023, engineCc: 937, horsepower: 111, category: "ROADSTER", dailyPrice: 190, depositAmount: 3000, mileage: 8900, description: "Un roadster léger et agile, idéal en ville comme sur route." },
-    { key: "multistrada", brand: "Ducati", model: "Multistrada V4 S", year: 2024, engineCc: 1158, horsepower: 170, category: "ADVENTURE", dailyPrice: 290, depositAmount: 5000, mileage: 6100, description: "Une trail grand confort pour les longs voyages." },
-    { key: "brutale", brand: "MV Agusta", model: "Brutale 800 RR", year: 2022, engineCc: 798, horsepower: 140, category: "ROADSTER", dailyPrice: 210, depositAmount: 3500, mileage: 11200, description: "Un trois-cylindres au design italien très affirmé." },
+    { key: "panigale", brand: "Ducati", model: "Panigale V4 R", year: 2023, engineCc: 998, horsepower: 218, category: "SPORT", dailyPrice: 390, depositAmount: 8000, mileage: 4200, description: "La sportive de référence de Ducati, issue de la compétition." },
+    { key: "monster", brand: "Ducati", model: "Monster+", year: 2023, engineCc: 937, horsepower: 111, category: "ROADSTER", dailyPrice: 190, depositAmount: 3000, mileage: 8900, description: "Un roadster léger et agile, idéal en ville comme sur route." },
+    { key: "multistrada", brand: "Ducati", model: "Multistrada 950 S", year: 2023, engineCc: 937, horsepower: 113, category: "ADVENTURE", dailyPrice: 290, depositAmount: 5000, mileage: 6100, description: "Une trail grand confort pour les longs voyages." },
+    { key: "brutale", brand: "MV Agusta", model: "Brutale 1000 RS", year: 2024, engineCc: 998, horsepower: 208, category: "ROADSTER", dailyPrice: 210, depositAmount: 3500, mileage: 11200, description: "Un quatre-cylindres au design italien très affirmé." },
     // Nouvelle arrivée pas encore publiée : invisible dans le catalogue public
-    { key: "superveloce", brand: "MV Agusta", model: "Superveloce 1000 Serie Oro", year: 2024, engineCc: 998, horsepower: 208, category: "SPORT", dailyPrice: 450, depositAmount: 10000, mileage: 1500, isPublished: false, description: "Série limitée au style néo-rétro." },
+    { key: "superveloce", brand: "MV Agusta", model: "Superveloce 800", year: 2022, engineCc: 798, horsepower: 147, category: "SPORT", dailyPrice: 450, depositAmount: 10000, mileage: 1500, isPublished: false, description: "Une sportive au style néo-rétro." },
     // En maintenance après un dommage signalé au retour (voir la réservation d'Emma)
-    { key: "m1000rr", brand: "BMW Motorrad", model: "M 1000 RR", year: 2024, engineCc: 999, horsepower: 212, category: "SPORT", dailyPrice: 420, depositAmount: 9000, mileage: 7300, status: "MAINTENANCE", description: "La superbike de la division M de BMW." },
+    { key: "m1000rr", brand: "BMW Motorrad", model: "S 1000 RR", year: 2024, engineCc: 999, horsepower: 210, category: "SPORT", dailyPrice: 420, depositAmount: 9000, mileage: 7300, status: "MAINTENANCE", description: "La superbike de BMW, en finition M." },
     { key: "gs", brand: "BMW Motorrad", model: "R 1300 GS", year: 2024, engineCc: 1300, horsepower: 145, category: "ADVENTURE", dailyPrice: 240, depositAmount: 4000, mileage: 9800, description: "La trail emblématique, à l'aise sur tous les terrains." },
     { key: "k1600", brand: "BMW Motorrad", model: "K 1600 GTL", year: 2023, engineCc: 1649, horsepower: 160, category: "TOURING", dailyPrice: 260, depositAmount: 4500, mileage: 15400, description: "Six cylindres en ligne pour voyager en duo tout confort." },
     { key: "f900r", brand: "BMW Motorrad", model: "F 900 R", year: 2023, engineCc: 895, horsepower: 105, category: "ROADSTER", dailyPrice: 150, depositAmount: 2500, mileage: 12600, description: "Un roadster accessible, parfait pour les jeunes permis." },
     { key: "roadglide", brand: "Harley-Davidson", model: "Road Glide", year: 2024, engineCc: 1923, horsepower: 107, category: "TOURING", dailyPrice: 280, depositAmount: 5000, mileage: 5400, description: "La routière américaine par excellence." },
     // Retirée de la location : n'est plus publiée
     { key: "fatboy", brand: "Harley-Davidson", model: "Fat Boy 114", year: 2021, engineCc: 1868, horsepower: 94, category: "CUSTOM", dailyPrice: 230, depositAmount: 4000, mileage: 38500, status: "RETIRED", isPublished: false, description: "Un custom massif au style intemporel." },
-    { key: "speedtriple", brand: "Triumph", model: "Speed Triple 1200 RS", year: 2024, engineCc: 1160, horsepower: 180, category: "ROADSTER", dailyPrice: 230, depositAmount: 4000, mileage: 3900, description: "Un hyper-roadster britannique au caractère bien trempé." },
-    { key: "streettriple", brand: "Triumph", model: "Street Triple 765 RS", year: 2023, engineCc: 765, horsepower: 130, category: "ROADSTER", dailyPrice: 160, depositAmount: 2500, mileage: 10300, description: "Légère et précise, accessible aux permis récents." },
-    { key: "superduke", brand: "KTM", model: "1390 Super Duke R Evo", year: 2024, engineCc: 1350, horsepower: 190, category: "ROADSTER", dailyPrice: 260, depositAmount: 4500, mileage: 2800, description: "La « Beast » autrichienne, radicale et puissante." },
-    { key: "adventure", brand: "KTM", model: "890 Adventure R", year: 2023, engineCc: 889, horsepower: 105, category: "ADVENTURE", dailyPrice: 170, depositAmount: 2500, mileage: 14100, description: "Une trail pensée pour le tout-terrain." },
+    { key: "speedtriple", brand: "Triumph", model: "Speed Triple 1050", year: 2013, engineCc: 1050, horsepower: 135, category: "ROADSTER", dailyPrice: 230, depositAmount: 4000, mileage: 3900, description: "Un hyper-roadster britannique au caractère bien trempé." },
+    { key: "streettriple", brand: "Triumph", model: "Street Triple R", year: 2014, engineCc: 675, horsepower: 106, category: "ROADSTER", dailyPrice: 160, depositAmount: 2500, mileage: 10300, description: "Légère et précise, accessible aux permis récents." },
+    { key: "superduke", brand: "KTM", model: "1290 Super Duke R", year: 2019, engineCc: 1301, horsepower: 177, category: "ROADSTER", dailyPrice: 260, depositAmount: 4500, mileage: 2800, description: "La « Beast » autrichienne, radicale et puissante." },
+    { key: "adventure", brand: "KTM", model: "1050 Adventure", year: 2016, engineCc: 1050, horsepower: 95, category: "ADVENTURE", dailyPrice: 170, depositAmount: 2500, mileage: 14100, description: "Une trail polyvalente, à l'aise sur route comme sur piste." },
 ];
 
 // start / end : décalage en jours par rapport à aujourd'hui
@@ -106,7 +106,14 @@ async function seed() {
         const brandIds = Object.fromEntries(createdBrands.map((b) => [b.name, b.id]));
 
         const createdMotos = await Motorcycle.bulkCreate(
-            motorcycles.map(({ key, brand, ...moto }) => ({ isPublished: true, ...moto, brandId: brandIds[brand] })),
+            // Photos dans frontend/public/images : <clé>-1.jpg est la miniature, <clé>-1 et <clé>-2 forment la galerie
+            motorcycles.map(({ key, brand, ...moto }) => ({
+                isPublished: true,
+                ...moto,
+                brandId: brandIds[brand],
+                imageUrl: `/images/${key}-1.jpg`,
+                images: [1, 2].map((n) => `/images/${key}-${n}.jpg`),
+            })),
             { validate: true, transaction },
         );
         const motos = Object.fromEntries(motorcycles.map((m, i) => [m.key, createdMotos[i]]));
