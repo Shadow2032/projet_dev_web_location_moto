@@ -42,7 +42,7 @@ const COLUMNS = [
     key: 'dailyPrice',
     label: 'Prix / jour',
     sortable: true,
-    render: (motorcycle) => <span className="font-semibold text-primary">{formatPrice(motorcycle.dailyPrice)}</span>,
+    render: (motorcycle) => <span className="font-semibold text-foreground">{formatPrice(motorcycle.dailyPrice)}</span>,
   },
   {
     key: 'status',

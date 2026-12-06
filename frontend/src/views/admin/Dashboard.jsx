@@ -30,7 +30,7 @@ function StatTile({ label, value, hint, to, highlight = false }) {
     <Card className={highlight ? 'h-full border-primary/50' : 'h-full'}>
       <CardHeader>
         <CardDescription>{label}</CardDescription>
-        <CardTitle className={`text-3xl ${highlight ? 'text-primary' : ''}`}>{value}</CardTitle>
+        <CardTitle className="text-3xl">{value}</CardTitle>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </CardHeader>
     </Card>
