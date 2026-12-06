@@ -1144,3 +1144,28 @@ Content-Type: application/json
 {
     "firstName": "Pirate"
 }
+
+### Tri en double (ADMIN) : doit répondre 400, et non 500
+GET http://localhost:3000/api/users?sort=lastName&sort=email
+Authorization: Bearer {{tokenAdmin}}
+
+### Inscription avec un mot de passe qui n'est pas un texte : doit répondre 422 sur le champ password, et non 500
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "nombre@mail.fr",
+    "password": 12345678,
+    "firstName": "Test",
+    "lastName": "Nombre"
+}
+
+### Profil : nouveau mot de passe qui n'est pas un texte : doit répondre 422 sur le champ password, et non 500
+PATCH http://localhost:3000/api/users/{{newUserId}}
+Authorization: Bearer {{tokenNew}}
+Content-Type: application/json
+
+{
+    "password": 12345678,
+    "currentPassword": "MotDePasse1"
+}

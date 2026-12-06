@@ -7,9 +7,16 @@ import checkRole from "../middlewares/check-role.js";
 
 const router = new Router();
 
+// Le mot de passe doit être un texte : bcrypt planterait (500) sur un nombre.
+// Les autres types (vide, booléen…) sont refusés en 422 par la validation du modèle
+const PASSWORD_TYPE_ERROR = { errors: { password: ["Le mot de passe doit être un texte"] } };
+
 // Inscription : seuls ces champs sont lus dans le body ; role n'en fait pas partie, il vaut donc USER (valeur par défaut)
 router.post("", async (req, res) => {
     const { email, password, firstName, lastName, licenseNumber, licenseDate } = req.body ?? {};
+    if (password !== undefined && password !== null && typeof password !== "string") {
+        return res.status(422).json(PASSWORD_TYPE_ERROR);
+    }
     const user = await User.create({ email, password, firstName, lastName, licenseNumber, licenseDate });
     res.status(201).json(user);
 });
@@ -42,6 +49,8 @@ router.get("", checkAuth, checkRole("ADMIN"), async (req, res) => {
     // Par défaut : ordre alphabétique des noms
     let order = [["lastName", "ASC"], ["firstName", "ASC"]];
     if (sort) {
+        // ?sort=a&sort=b donne un tableau : sans ce test, sort.startsWith ferait planter le serveur (500)
+        if (typeof sort !== "string") return res.status(400).json({ error: "Tri impossible sur ce champ" });
         const key = sort.startsWith("-") ? sort.slice(1) : sort;
         if (!SORTABLE_FIELDS.includes(key)) return res.status(400).json({ error: "Tri impossible sur ce champ" });
         order = [[key, sort.startsWith("-") ? "DESC" : "ASC"]];
@@ -86,6 +95,9 @@ router.patch("/:id", checkAuth, async (req, res) => {
     // Permis facultatif : un champ vidé dans le formulaire devient null (une date vide ferait échouer PostgreSQL)
     for (const field of ["licenseNumber", "licenseDate"]) {
         if (changes[field] === "") changes[field] = null;
+    }
+    if (changes.password !== undefined && typeof changes.password !== "string") {
+        return res.status(422).json(PASSWORD_TYPE_ERROR);
     }
 
     // withPassword : on a besoin du hash pour vérifier l'ancien mot de passe ; il n'est jamais renvoyé (toJSON du modèle)
