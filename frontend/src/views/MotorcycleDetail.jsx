@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useAuth } from '@/contexts/AuthContext'
 import { apiFetch } from '@/lib/api'
+import BackLink from '@/components/BackLink'
 
 const CATEGORIES = { SPORT: 'Sportive', ROADSTER: 'Roadster', TOURING: 'Routière', CUSTOM: 'Custom', ADVENTURE: 'Trail' }
 const STATUSES = {
@@ -75,9 +76,7 @@ export default function MotorcycleDetail() {
 
   return (
     <section className="space-y-6">
-      <Link to="/catalog" className="text-sm text-muted-foreground hover:text-foreground">
-        ← Catalogue
-      </Link>
+      <BackLink to="/catalog">Catalogue</BackLink>
 
       <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
         <div className="space-y-6">

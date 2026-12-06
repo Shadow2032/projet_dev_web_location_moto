@@ -6,6 +6,7 @@ import ConfirmModal from '@/components/ConfirmModal'
 import ReservationStatusBadge from '@/components/ReservationStatusBadge'
 import { apiFetch } from '@/lib/api'
 import { canCancel, countDays, formatDate, formatPrice } from '@/lib/reservations'
+import BackLink from '@/components/BackLink'
 
 const CATEGORIES = { SPORT: 'Sportive', ROADSTER: 'Roadster', TOURING: 'Routière', CUSTOM: 'Custom', ADVENTURE: 'Trail' }
 
@@ -15,14 +16,6 @@ function Row({ label, children }) {
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="text-right font-medium">{children}</dd>
     </div>
-  )
-}
-
-function BackLink() {
-  return (
-    <Link to="/reservations" className="text-sm text-muted-foreground hover:text-foreground">
-      ← Mes réservations
-    </Link>
   )
 }
 
@@ -78,7 +71,7 @@ export default function ReservationDetail() {
 
   return (
     <section className="mx-auto max-w-2xl space-y-6">
-      <BackLink />
+      <BackLink to="/reservations">Mes réservations</BackLink>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>

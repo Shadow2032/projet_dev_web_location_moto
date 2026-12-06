@@ -7,6 +7,7 @@ import ConfirmModal from '@/components/ConfirmModal'
 import DataTable from '@/components/DataTable'
 import FormBuilder from '@/components/FormBuilder'
 import { apiFetch } from '@/lib/api'
+import BackLink from '@/components/BackLink'
 
 const SELECT_CLASS =
   'h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm [color-scheme:dark] dark:bg-input/30 [&>option]:bg-popover [&>option]:text-popover-foreground'
@@ -169,9 +170,7 @@ export default function AdminMotorcycles() {
 
   return (
     <section className="space-y-6">
-      <Link to="/admin" className="text-sm text-muted-foreground hover:text-foreground">
-        ← Administration
-      </Link>
+      <BackLink to="/admin">Administration</BackLink>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold">Motos</h1>

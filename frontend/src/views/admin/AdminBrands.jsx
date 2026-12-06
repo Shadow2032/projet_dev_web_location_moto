@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import ConfirmModal from '@/components/ConfirmModal'
 import FormBuilder from '@/components/FormBuilder'
 import { apiFetch } from '@/lib/api'
+import BackLink from '@/components/BackLink'
 
 // Config du formulaire : mêmes règles que le modèle Brand du back (qui revérifie de toute façon)
 const BRAND_FIELDS = [
@@ -72,9 +72,7 @@ export default function AdminBrands() {
 
   return (
     <section className="space-y-6">
-      <Link to="/admin" className="text-sm text-muted-foreground hover:text-foreground">
-        ← Administration
-      </Link>
+      <BackLink to="/admin">Administration</BackLink>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold">Marques</h1>

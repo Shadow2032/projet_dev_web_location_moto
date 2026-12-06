@@ -8,6 +8,7 @@ import DataTable from '@/components/DataTable'
 import FormBuilder from '@/components/FormBuilder'
 import { apiFetch } from '@/lib/api'
 import { formatDate } from '@/lib/reservations'
+import BackLink from '@/components/BackLink'
 
 const SELECT_CLASS =
   'h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm [color-scheme:dark] dark:bg-input/30 [&>option]:bg-popover [&>option]:text-popover-foreground'
@@ -120,9 +121,7 @@ export default function AdminMaintenances() {
 
   return (
     <section className="space-y-6">
-      <Link to="/admin/motorcycles" className="text-sm text-muted-foreground hover:text-foreground">
-        ← Motos
-      </Link>
+      <BackLink to="/admin/motorcycles">Motos</BackLink>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>

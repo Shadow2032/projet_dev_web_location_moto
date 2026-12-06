@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import ConfirmModal from '@/components/ConfirmModal'
@@ -7,6 +6,7 @@ import DataTable from '@/components/DataTable'
 import { useAuth } from '@/contexts/AuthContext'
 import { apiFetch } from '@/lib/api'
 import { formatDate } from '@/lib/reservations'
+import BackLink from '@/components/BackLink'
 
 const SELECT_CLASS =
   'h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm [color-scheme:dark] dark:bg-input/30 [&>option]:bg-popover [&>option]:text-popover-foreground'
@@ -69,9 +69,7 @@ export default function AdminUsers() {
 
   return (
     <section className="space-y-6">
-      <Link to="/admin" className="text-sm text-muted-foreground hover:text-foreground">
-        ← Administration
-      </Link>
+      <BackLink to="/admin">Administration</BackLink>
       <h1 className="text-3xl font-semibold">Utilisateurs</h1>
 
       <div className="flex flex-wrap items-center gap-2">
