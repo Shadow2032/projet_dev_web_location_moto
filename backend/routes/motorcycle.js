@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { Op } from "sequelize";
+import { Op, Sequelize } from "sequelize";
 import { Brand, Motorcycle, Reservation } from "../models/index.js";
 import { getMotorcycleAvailability } from "../services/reservation.js";
 import checkAuth from "../middlewares/check-auth.js";
@@ -21,6 +21,10 @@ const PUBLIC_ATTRIBUTES = [
     "depositAmount", "imageUrl", "images", "description", "status", "mileage",
 ];
 const brandInclude = { model: Brand, attributes: ["id", "name", "country"] };
+
+// Marque + modèle collés (« Ducati Monster+ »), comme à l'écran : sans ça, « Ducati M » ne trouvait rien,
+// car le texte n'est ni dans la marque seule ni dans le modèle seul
+const fullName = Sequelize.fn("concat", Sequelize.col("Brand.name"), " ", Sequelize.col("Motorcycle.model"));
 
 class BadRequest extends Error {}
 
@@ -63,6 +67,7 @@ async function buildWhere({ brand, category, minPrice, maxPrice, search, availab
         where[Op.or] = [
             { model: { [Op.iLike]: text } },
             { "$Brand.name$": { [Op.iLike]: text } },
+            Sequelize.where(fullName, Op.iLike, text),
         ];
     }
     if (from !== undefined || to !== undefined) {

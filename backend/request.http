@@ -1251,3 +1251,10 @@ Content-Type: application/json
     "email": "lucas.petit@mail.fr",
     "password": "Mauvais123"
 }
+
+### Catalogue : recherche marque + début du modèle (« Ducati M ») : doit répondre 200 avec la Monster+ et la Multistrada
+GET http://localhost:3000/api/motorcycles?search=Ducati%20M
+
+### Admin motos : recherche marque + modèle (ADMIN) : doit trouver la Superveloce, même non publiée
+GET http://localhost:3000/api/admin/motorcycles?search=MV%20Agusta%20Super
+Authorization: Bearer {{tokenAdmin}}

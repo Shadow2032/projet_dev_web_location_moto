@@ -1,10 +1,14 @@
 import { Router } from "express";
-import { Op } from "sequelize";
+import { Op, Sequelize } from "sequelize";
 import { Brand, Motorcycle } from "../models/index.js";
 import checkAuth from "../middlewares/check-auth.js";
 import checkRole from "../middlewares/check-role.js";
 
 const router = new Router();
+
+// Marque + modèle collés (« Ducati Monster+ »), comme à l'écran : sans ça, « Ducati M » ne trouvait rien,
+// car le texte n'est ni dans la marque seule ni dans le modèle seul
+const fullName = Sequelize.fn("concat", Sequelize.col("Brand.name"), " ", Sequelize.col("Motorcycle.model"));
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATUSES = Motorcycle.getAttributes().status.values;
@@ -36,7 +40,11 @@ router.get("/motorcycles", async (req, res) => {
         if (typeof search !== "string") return res.status(400).json({ error: "Recherche invalide" });
         // % et _ sont des jokers en SQL : on les neutralise pour chercher le texte tel quel
         const text = `%${search.trim().replace(/[\\%_]/g, "\\$&")}%`;
-        where[Op.or] = [{ model: { [Op.iLike]: text } }, { "$Brand.name$": { [Op.iLike]: text } }];
+        where[Op.or] = [
+            { model: { [Op.iLike]: text } },
+            { "$Brand.name$": { [Op.iLike]: text } },
+            Sequelize.where(fullName, Op.iLike, text),
+        ];
     }
 
     // Par défaut, les dernières motos ajoutées en premier
