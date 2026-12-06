@@ -4,6 +4,7 @@ Application web de **location de motos de luxe** (thème 3 : location de matéri
 Les clients parcourent le catalogue et réservent une moto. Les administrateurs gèrent le catalogue, valident les réservations et suivent l'usage des motos (états des lieux, entretiens, statistiques).
 
 - **Équipe** : Alexandre MISSUD(`Shadow2032`), Nathan LEFEBVRE(`nlefebvrefr-web`), Ethan SAMUEL(`EthanESILV`)
+- **Vidéo de démonstration** : https://youtu.be/nbBndtp2ZBU
 
 ---
 
