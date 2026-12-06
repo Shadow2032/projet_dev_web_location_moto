@@ -190,7 +190,7 @@ export async function changeReservationStatus(id, status) {
 
         const allowed = ADMIN_TRANSITIONS[reservation.status] ?? [];
         if (!allowed.includes(status)) {
-            throw new ReservationError(400, `Impossible de passer une réservation ${reservation.status} en ${status}`);
+            throw new ReservationError(409, `Impossible de passer une réservation ${reservation.status} en ${status}`);
         }
 
         // Confirmer engage la moto : elle doit être louable et la location ne doit pas avoir déjà commencé

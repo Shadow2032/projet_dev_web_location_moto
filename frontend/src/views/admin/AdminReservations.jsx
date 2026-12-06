@@ -171,7 +171,7 @@ export default function AdminReservations() {
                 <Button size="sm" onClick={() => handleConfirm(reservation)} disabled={confirmingId === reservation.id}>
                   {confirmingId === reservation.id ? 'Confirmation…' : 'Confirmer'}
                 </Button>
-                <Button size="sm" variant="destructive" onClick={() => askFor(reservation, 'CANCELLED')}>
+                <Button size="sm" variant="destructive" onClick={() => askFor(reservation, 'REJECTED')}>
                   Refuser
                 </Button>
               </>

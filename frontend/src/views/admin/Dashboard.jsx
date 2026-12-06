@@ -104,10 +104,10 @@ export default function Dashboard() {
             <StatTile label="Locations" value={stats.totals.rentals} hint="Motos remises aux clients" />
             <StatTile
               label="Demandes en attente"
-              value={stats.reservationsByStatus.CONFIRMED}
+              value={stats.totals.pendingReservations}
               hint="À confirmer ou refuser"
               to="/admin/reservations"
-              highlight={stats.reservationsByStatus.CONFIRMED > 0}
+              highlight={stats.totals.pendingReservations > 0}
             />
             <StatTile
               label="Motos en maintenance"

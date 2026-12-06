@@ -15,7 +15,7 @@ function toDateString(date) {
 
 // Clé du mois d'une date : "AAAA-MM"
 function monthKey(date) {
-    return `${date.getUTCFullYear()}-${String(date.getUTCMonth()).padStart(2, "0")}`;
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 function round(value, decimals = 2) {
