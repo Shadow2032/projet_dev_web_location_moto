@@ -8,6 +8,11 @@ const router = new Router();
 // Durée de validité du token : passé ce délai, il faut se reconnecter
 const TOKEN_DURATION = "2h";
 
+// Hash d'un mot de passe bidon, calculé une seule fois au démarrage, avec le même coût que les vrais (genSalt par défaut).
+// Si l'email est inconnu, on compare quand même à ce hash : la réponse prend le même temps,
+// sinon sa rapidité révélerait que le compte n'existe pas
+const DUMMY_HASH = bcrypt.hashSync("compte-inexistant", bcrypt.genSaltSync());
+
 router.post("/login", async (req, res) => {
     const { email, password } = req.body ?? {};
     if (typeof email !== "string" || typeof password !== "string") {
@@ -15,10 +20,13 @@ router.post("/login", async (req, res) => {
     }
 
     // Scope withPassword : seul endroit de l'API où le hash est lu, pour le comparer
-    const user = await User.scope("withPassword").findOne({ where: { email } });
+    // Emails enregistrés en minuscules : « Lucas.Petit@mail.fr » retrouve le compte « lucas.petit@mail.fr »
+    const user = await User.scope("withPassword").findOne({ where: { email: email.trim().toLowerCase() } });
 
-    // Même réponse si l'email est inconnu ou si le mot de passe est faux : on ne révèle pas quels comptes existent
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    // Même réponse, et dans le même temps, si l'email est inconnu ou si le mot de passe est faux :
+    // on ne révèle pas quels comptes existent
+    const passwordMatches = await bcrypt.compare(password, user ? user.password : DUMMY_HASH);
+    if (!user || !passwordMatches) {
         return res.status(401).json({ error: "Email ou mot de passe incorrect" });
     }
 

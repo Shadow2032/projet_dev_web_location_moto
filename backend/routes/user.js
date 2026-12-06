@@ -13,7 +13,9 @@ const PASSWORD_TYPE_ERROR = { errors: { password: ["Le mot de passe doit être u
 
 // Inscription : seuls ces champs sont lus dans le body ; role n'en fait pas partie, il vaut donc USER (valeur par défaut)
 router.post("", async (req, res) => {
-    const { email, password, firstName, lastName, licenseNumber, licenseDate } = req.body ?? {};
+    const { password, firstName, lastName, licenseNumber, licenseDate } = req.body ?? {};
+    // Email en minuscules : sinon « Bob@x.fr » et « bob@x.fr » feraient deux comptes différents
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : req.body?.email;
     if (password !== undefined && password !== null && typeof password !== "string") {
         return res.status(422).json(PASSWORD_TYPE_ERROR);
     }

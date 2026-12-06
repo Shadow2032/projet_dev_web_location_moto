@@ -1212,3 +1212,42 @@ Content-Type: application/json
     "startDate": "2027-03-01",
     "endDate": "2027-03-03"
 }
+
+### Connexion avec l'email en majuscules et des espaces : doit répondre 200 (l'email est mis en minuscules)
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "  LUCAS.PETIT@MAIL.FR ",
+    "password": "User1234"
+}
+
+### Sécurité — inscription avec l'email de Lucas en majuscules : doit répondre 409 (pas de second compte « Lucas.Petit »)
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "Lucas.Petit@mail.fr",
+    "password": "Test1234",
+    "firstName": "Faux",
+    "lastName": "Lucas"
+}
+
+### Sécurité — connexion avec un email inconnu : 401, en autant de temps qu'un mauvais mot de passe
+# Comparer le temps affiché par REST Client (en haut de la réponse) avec la requête suivante : ils doivent être proches
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "inconnu@mail.fr",
+    "password": "Mauvais123"
+}
+
+### Sécurité — connexion avec un mauvais mot de passe : 401, temps à comparer avec la requête précédente
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "lucas.petit@mail.fr",
+    "password": "Mauvais123"
+}
