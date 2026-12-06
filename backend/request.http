@@ -1169,3 +1169,26 @@ Content-Type: application/json
     "password": 12345678,
     "currentPassword": "MotDePasse1"
 }
+
+
+### Catalogue : tri en double : doit répondre 400, et non 500
+GET http://localhost:3000/api/motorcycles?sort=model&sort=year
+
+### Catalogue : date qui n'existe pas (30 février) : doit répondre 400, et non 500
+GET http://localhost:3000/api/motorcycles?available_from=2027-02-30&available_to=2027-03-02
+
+### Catalogue : 29 février d'une année bissextile : doit répondre 200 (date valide)
+GET http://localhost:3000/api/motorcycles?available_from=2028-02-29&available_to=2028-03-02
+
+### Admin motos : tri en double (ADMIN) : doit répondre 400, et non 500
+GET http://localhost:3000/api/admin/motorcycles?sort=model&sort=year
+Authorization: Bearer {{tokenAdmin}}
+
+### Entretiens : tri en double (ADMIN) : doit répondre 400, et non 500
+# Lancer d'abord la recherche qui remplit {{maintenanceMotoId}} (section Entretiens)
+GET http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/maintenances?sort=date&sort=cost
+Authorization: Bearer {{tokenAdmin}}
+
+### États des lieux : tri en double (ADMIN) : doit répondre 400, et non 500
+GET http://localhost:3000/api/admin/motorcycles/{{maintenanceMotoId}}/usage-logs?sort=mileage&sort=createdAt
+Authorization: Bearer {{tokenAdmin}}

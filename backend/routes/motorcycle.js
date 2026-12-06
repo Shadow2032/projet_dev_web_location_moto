@@ -24,6 +24,14 @@ const brandInclude = { model: Brand, attributes: ["id", "name", "country"] };
 
 class BadRequest extends Error {}
 
+// Format AAAA-MM-JJ ET date qui existe : "2027-02-30" passe la regex mais ferait planter PostgreSQL (500).
+// new Date décale une date impossible (30 février → 2 mars) : on vérifie qu'on retombe sur la même chaîne
+function isValidDate(value) {
+    if (typeof value !== "string" || !DATE_REGEX.test(value)) return false;
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function readNumber(value, label) {
     const number = Number(value);
     if (value === "" || !Number.isFinite(number) || number < 0) throw new BadRequest(`${label} invalide`);
@@ -58,7 +66,7 @@ async function buildWhere({ brand, category, minPrice, maxPrice, search, availab
         ];
     }
     if (from !== undefined || to !== undefined) {
-        if (!DATE_REGEX.test(from ?? "") || !DATE_REGEX.test(to ?? "") || to <= from) {
+        if (!isValidDate(from) || !isValidDate(to) || to <= from) {
             throw new BadRequest("Dates de disponibilité invalides (available_from et available_to, AAAA-MM-JJ)");
         }
         // Motos déjà réservées sur une partie de la période (même règle de chevauchement que les réservations)
@@ -75,6 +83,8 @@ async function buildWhere({ brand, category, minPrice, maxPrice, search, availab
 
 function buildOrder(sort) {
     if (!sort) return [["model", "ASC"]];
+    // ?sort=a&sort=b donne un tableau : sans ce test, sort.startsWith ferait planter le serveur (500)
+    if (typeof sort !== "string") throw new BadRequest("Tri impossible sur ce champ");
     const key = sort.startsWith("-") ? sort.slice(1) : sort;
     if (!SORTABLE_FIELDS.includes(key)) throw new BadRequest("Tri impossible sur ce champ");
     return [[key, sort.startsWith("-") ? "DESC" : "ASC"]];

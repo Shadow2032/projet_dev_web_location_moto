@@ -42,6 +42,8 @@ router.get("/motorcycles", async (req, res) => {
     // Par défaut, les dernières motos ajoutées en premier
     let order = [["createdAt", "DESC"]];
     if (sort) {
+        // ?sort=a&sort=b donne un tableau : sans ce test, sort.startsWith ferait planter le serveur (500)
+        if (typeof sort !== "string") return res.status(400).json({ error: "Tri impossible sur ce champ" });
         const key = sort.startsWith("-") ? sort.slice(1) : sort;
         if (!SORTABLE_FIELDS.includes(key)) return res.status(400).json({ error: "Tri impossible sur ce champ" });
         order = [[key, sort.startsWith("-") ? "DESC" : "ASC"]];
