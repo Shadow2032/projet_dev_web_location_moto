@@ -92,7 +92,7 @@ export default function AdminMaintenances() {
       await apiFetch(endpoint, { method: 'POST', body: values })
       setNotice('Entretien ajouté')
     } else {
-      await apiFetch(endpoint, { method: 'POST', body: values })
+      await apiFetch(`${endpoint}/${editing.id}`, { method: 'PUT', body: values })
       setNotice('Entretien modifié')
     }
     setEditing(null)

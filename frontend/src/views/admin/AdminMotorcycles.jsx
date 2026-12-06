@@ -32,7 +32,7 @@ function motorcycleFields(brands) {
       label: 'Marque',
       type: 'select',
       required: true,
-      options: brands.map((brand) => ({ value: brand.name, label: brand.name })),
+      options: brands.map((brand) => ({ value: brand.id, label: brand.name })),
     },
     { name: 'model', label: 'Modèle', required: true, placeholder: 'Panigale V4 S' },
     { name: 'year', label: 'Année', type: 'number', required: true, integer: true, min: 1900, max: nextYear },
